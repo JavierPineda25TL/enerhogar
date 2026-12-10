@@ -1,0 +1,98 @@
+import { BarraLateral } from './components/layout/BarraLateral';
+import { BarraSuperior } from './components/layout/BarraSuperior';
+import { Pasos } from './components/layout/Pasos';
+import { Pie } from './components/layout/Pie';
+import { SECCIONES, IDS, seccionesCompletas } from './components/layout/secciones';
+import { PortadaInforme } from './components/informe/PortadaInforme';
+import { InformeDetalle, InformeCierre } from './components/informe/InformeDetalle';
+import { PanelResumen } from './components/resumen/PanelResumen';
+import { FormRecibo } from './components/recibo/FormRecibo';
+import { EscalaEnergetica } from './components/recibo/EscalaEnergetica';
+import { DesgloseFactura } from './components/recibo/DesgloseFactura';
+import { ParametrosTarifarios } from './components/recibo/ParametrosTarifarios';
+import { LimitesRecibo } from './components/ui/Limites';
+import { VistaGlosario } from './components/glosario/VistaGlosario';
+import { SeccionIndicadores } from './components/indicadores/SeccionIndicadores';
+import { SeccionHistorial } from './components/historial/SeccionHistorial';
+import { SeccionInventario } from './components/inventario/SeccionInventario';
+import { SeccionMedidas } from './components/medidas/SeccionMedidas';
+import { SeccionSolar } from './components/solar/SeccionSolar';
+import { SeccionMadurez } from './components/madurez/SeccionMadurez';
+import { useResultados } from './hooks/useResultados';
+import { useHogar } from './hooks/useHogar';
+import { useNavegacion } from './hooks/useNavegacion';
+import { useExportarPdf } from './hooks/useExportarPdf';
+import { generarResumen } from './domain/resumen';
+
+function App() {
+  const { estado } = useHogar();
+  const r = useResultados();
+  const resumen = generarResumen({ recibo: estado.recibo, ...r });
+  const completas = seccionesCompletas(r);
+  const { activa, ir } = useNavegacion(IDS);
+  const { preparando, exportar } = useExportarPdf();
+
+  const vistas = {
+    resumen: <PanelResumen estado={estado} r={r} completas={completas} onIr={ir} />,
+    recibo: (
+      <section className="seccion">
+        <h2>Tu recibo</h2>
+        <p className="ayuda">Ingresa los datos tal como aparecen en tu factura; los resultados se actualizan al instante.</p>
+        <div className="dos-columnas">
+          <div>
+            <FormRecibo />
+            <ParametrosTarifarios />
+          </div>
+          <div>
+            <DesgloseFactura factura={r.factura} comparacion={r.comparacionRecibo} />
+            <EscalaEnergetica clasificacion={r.clasificacion} />
+          </div>
+        </div>
+        <LimitesRecibo />
+      </section>
+    ),
+    indicadores: <SeccionIndicadores indicadores={r.indicadores} />,
+    glosario: <VistaGlosario />,
+    historial: <SeccionHistorial analisis={r.historial} analisisKwh={r.historialKwh} etiquetas={r.etiquetas} diasRecibo={r.dias} variaciones={r.variaciones} />,
+    equipos: <SeccionInventario analisis={r.inventario} />,
+    medidas: <SeccionMedidas medidas={r.medidas} acciones={r.acciones} />,
+    solar: <SeccionSolar solar={r.solar} />,
+    gestion: <SeccionMadurez madurez={r.madurez} />,
+  };
+
+  return (
+    <div className={`app ${preparando ? 'preparando' : ''}`}>
+      <BarraLateral activa={activa} onIr={ir} completas={completas} />
+
+      <div className="principal">
+        <BarraSuperior activa={activa} resumen={resumen} onExportar={exportar} preparando={preparando} />
+
+        <main className="contenido">
+          <PortadaInforme resumen={resumen} />
+          <InformeDetalle recibo={estado.recibo} r={r} />
+          {SECCIONES.map((s) => (
+            // Todas las vistas quedan montadas (conservan su estado);
+            // solo se muestra la activa, o todas al exportar el informe.
+            <article key={s.id} id={`vista-${s.id}`} className="vista"
+              hidden={!preparando && s.id !== activa}>
+              {vistas[s.id]}
+            </article>
+          ))}
+          <InformeCierre />
+          <Pasos activa={activa} onIr={ir} />
+          <Pie />
+        </main>
+      </div>
+
+      {preparando && (
+        <div className="cortina" role="status">
+          <span className="girando" aria-hidden="true" />
+          <b>Generando tu informe…</b>
+          <small>En el diálogo de impresión elige «Guardar como PDF».</small>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;

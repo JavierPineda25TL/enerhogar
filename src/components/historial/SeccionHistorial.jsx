@@ -1,0 +1,154 @@
+import { useState } from 'react';
+import { HistorialInputs } from './HistorialInputs';
+import { GraficoHistorial } from './GraficoHistorial';
+import { Interpretacion } from './Interpretacion';
+import { Tabs } from '../ui/Tabs';
+import { configurarVista, COLORES } from './vistas';
+import { formatoNumero as f } from '../../domain/utilidades';
+import { ContextoDeclarado } from './ContextoDeclarado';
+
+const ESTADOS = {
+  corto: 'Tendencia inicial: el historial todavía es corto. Con 6 periodos o más el análisis es más confiable.',
+  medio: null,
+  anual: 'Tienes 12 periodos: también se comparan los últimos 6 con los 6 anteriores.',
+};
+
+const signo = (v) => (v > 0 ? '+' : '');
+
+export function SeccionHistorial({ analisis, analisisKwh, etiquetas, diasRecibo, variaciones = [] }) {
+  const [vista, setVista] = useState('tendencia');
+  const [unidad, setUnidad] = useState('dia');
+
+  // kWh por día cuando todos los periodos tienen días; si no, kWh
+  const a = unidad === 'kwh' || !analisis.puedePorDia ? analisisKwh : analisis;
+  const vistaReal = !a.suficienteControl ? 'tendencia' : vista;
+
+  const opciones = [
+    { id: 'tendencia', etiqueta: 'Tendencia' },
+    { id: 'control', etiqueta: 'Rango habitual', deshabilitada: !a.suficienteControl },
+    { id: 'cusum', etiqueta: 'CUSUM', deshabilitada: !a.suficienteControl },
+  ];
+  const unidades = [
+    { id: 'dia', etiqueta: 'kWh por día', deshabilitada: !analisis.puedePorDia },
+    { id: 'kwh', etiqueta: 'kWh' },
+  ];
+
+  return (
+    <section className="seccion">
+      <h2>Historial: tu consumo en el tiempo</h2>
+      <p className="ayuda">
+        Comparar por día (kWh/día) evita conclusiones falsas: 300 kWh en 30 días y 330 kWh en 33 días son el mismo consumo diario.
+      </p>
+
+      <HistorialInputs etiquetas={etiquetas} diasRecibo={diasRecibo} puntos={analisis.puntos} />
+
+      {analisis.avisoDias && <p className="aviso">{analisis.avisoDias}</p>}
+      {analisis.excluidos > 0 && (
+        <p className="aviso">
+          {analisis.excluidos === 1 ? 'Un periodo tiene' : `${analisis.excluidos} periodos tienen`} lectura estimada,
+          promedio o de ajuste: se muestran rayados o con punto hueco y no entran en tu historial de referencia.
+        </p>
+      )}
+
+      {analisis.comparacion && <Comparacion c={analisis.comparacion} etiquetas={etiquetas} />}
+      {variaciones.length > 0 && <MensajesVariacion variaciones={variaciones} />}
+
+      {a.suficiente ? (
+        <div className="panel">
+          {ESTADOS[a.estado] && <p className="nivel medio">{ESTADOS[a.estado]}</p>}
+          <div className="controles-grafico">
+            <Tabs opciones={unidades} activa={a.porDia ? 'dia' : 'kwh'} onCambio={setUnidad} etiqueta="Unidad del gráfico" />
+            <Tabs opciones={opciones} activa={vistaReal} onCambio={setVista} etiqueta="Tipo de gráfico" />
+          </div>
+          {!a.suficienteControl && (
+            <p className="ayuda">Con 6 periodos o más se activan el rango habitual y la CUSUM.</p>
+          )}
+          <GraficoHistorial analisis={a} vista={vistaReal} etiquetas={etiquetas} />
+          <Leyenda analisis={a} vista={vistaReal} />
+          <Interpretacion analisis={a} vista={vistaReal} etiquetas={etiquetas} />
+        </div>
+      ) : (
+        <SinSuficientes analisis={a} etiquetas={etiquetas} />
+      )}
+    </section>
+  );
+}
+
+function Comparacion({ c, etiquetas }) {
+  const v = c.variacionKwhDia ?? c.variacionKwh;
+  if (v === null) return null;
+  return (
+    <div className="panel comparacion">
+      <h3>Variación del consumo facturado: {etiquetas[c.indiceActual]} frente a {etiquetas[c.indiceAnterior]}</h3>
+      <p>
+        {c.variacionKwhDia !== null
+          ? <><strong>{signo(c.variacionKwhDia)}{f(c.variacionKwhDia)} %</strong> en kWh por día ({f(c.kwhDiaAnterior)} → {f(c.kwhDiaActual)} kWh/día). En kWh totales: {signo(c.variacionKwh)}{f(c.variacionKwh)} %.</>
+          : <><strong>{signo(c.variacionKwh)}{f(c.variacionKwh)} %</strong> en kWh totales.</>}
+        {c.diferenciaDias !== null && c.diferenciaDias !== 0 && ` Diferencia de duración: ${signo(c.diferenciaDias)}${c.diferenciaDias} días.`}
+      </p>
+      {c.aviso && <p className="nivel medio">{c.aviso}</p>}
+    </div>
+  );
+}
+
+function SinSuficientes({ analisis: a, etiquetas }) {
+  if (a.sinReales) {
+    return (
+      <div className="panel vacio">
+        <h3>Sin periodos con lectura real</h3>
+        <p>Todos los periodos son estimados, promedio o ajuste. Necesitas al menos uno con lectura real para tener una referencia.</p>
+      </div>
+    );
+  }
+  if (a.n === 0) {
+    return (
+      <div className="panel vacio">
+        <h3>Aún no hay periodos</h3>
+        <p>Ingresa el consumo de tu recibo actual y, si los tienes, el de los periodos anteriores.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="panel vacio">
+      <h3>Por ahora solo se explica el periodo actual</h3>
+      {a.puntos.map((p) => (
+        <p key={p.indice}>
+          {etiquetas[p.indice]}: {f(p.kwh)} kWh{p.dias !== null && ` en ${f(p.dias)} días = ${f(p.kwhDia)} kWh por día`}.
+        </p>
+      ))}
+      <p className="ayuda">Agrega al menos 3 periodos para ver la tendencia. Llevas {a.n}.</p>
+    </div>
+  );
+}
+
+function Leyenda({ analisis, vista }) {
+  const { nombreSerie, refs, noReales } = configurarVista(analisis, vista);
+  const items = [{ nombre: nombreSerie, color: COLORES.serie }, ...refs];
+  return (
+    <div className="leyenda">
+      {items.map((it) => (
+        <span key={it.nombre}><i style={{ background: it.color }} />{it.nombre}</span>
+      ))}
+      {noReales.size > 0 && (
+        <span><i className="muestra-rayas" />Lectura estimada, promedio o ajuste (no entra en la referencia)</span>
+      )}
+    </div>
+  );
+}
+
+function MensajesVariacion({ variaciones }) {
+  return (
+    <div className="panel">
+      <h3>Periodos que cambiaron 10 % o más</h3>
+      <ul className="mensajes-variacion">
+        {variaciones.map((v) => (
+          <li key={v.indice}>
+            <p>{v.texto}</p>
+            <ContextoDeclarado motivos={v.motivos} nota={v.nota} />
+          </li>
+        ))}
+      </ul>
+      <p className="ayuda">Puedes marcar qué cambió en la tarjeta de cada periodo, arriba. Es opcional.</p>
+    </div>
+  );
+}
