@@ -39,6 +39,8 @@ Todo funciona en el navegador. **Los datos se guardan solo en tu equipo y no se 
 - Inventario de equipos y diagrama de Pareto.
 - Medidas de ahorro, meta energética y registro de acciones con comparación antes y después.
 - Prediseño de un sistema solar fotovoltaico.
+- Casa en 3D con el recorrido del sol en Valledupar: ángulo de los rayos sobre cada superficie a cualquier hora y
+  fecha, y paneles en la cubierta según el consumo.
 - Autoevaluación voluntaria de la gestión de la energía en el hogar.
 
 **Además:** informe en PDF, exportar e importar tus datos en un archivo JSON, y el origen de cada cifra
@@ -71,7 +73,8 @@ Abre la dirección que aparece en la terminal (normalmente `http://localhost:517
 - `src/domain`: cálculos en funciones puras, con pruebas en Vitest.
 - `src/state`: estado global con un reducer, guardado en `localStorage` con migración de versiones anteriores.
 - `src/hooks/useResultados.js`: todos los resultados se derivan del estado.
-- `src/components`: interfaz por secciones.
+- `src/components`: interfaz por secciones. La vista 3D usa Three.js y se descarga solo al abrir «Energía solar».
+- `public/mapa`: calles y direcciones de Valledupar, con sus [licencias](public/mapa/LICENCIA.md).
 
 ## Alcance y advertencias
 
@@ -84,6 +87,9 @@ Abre la dirección que aparece en la terminal (normalmente `http://localhost:517
 - La app no está certificada y su uso no implica cumplimiento de ninguna norma ISO. No reemplaza al
   comercializador, al operador de red, a la CREG, a la Superintendencia de Servicios Públicos ni los canales
   de reclamación del usuario.
+
+- La casa en 3D es un modelo base. Supone la misma nubosidad todo el año y no incluye la sombra de árboles,
+  tanques ni casas vecinas.
 
 ## Marco de referencia
 

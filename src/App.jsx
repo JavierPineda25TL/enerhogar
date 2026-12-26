@@ -66,7 +66,7 @@ function App() {
     historial: <SeccionHistorial analisis={r.historial} analisisKwh={r.historialKwh} etiquetas={r.etiquetas} diasRecibo={r.dias} variaciones={r.variaciones} />,
     equipos: <SeccionInventario analisis={r.inventario} />,
     medidas: <SeccionMedidas medidas={r.medidas} acciones={r.acciones} />,
-    solar: <SeccionSolar solar={r.solar} />,
+    solar: <SeccionSolar solar={r.solar} ahorro={r.medidas.resumen.ahorro} />,
     gestion: <SeccionMadurez madurez={r.madurez} />,
   };
 

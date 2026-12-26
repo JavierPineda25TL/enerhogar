@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { exportarDatos, importarDatos, VERSION_ESQUEMA } from './persistencia';
+import { exportarDatos, importarDatos, migrarEstado, VERSION_ESQUEMA } from './persistencia';
 import { hogarReducer } from './hogarReducer';
 import { ESTADO_INICIAL } from '../domain/constantes';
 import { GLOSARIO, buscarTermino } from '../domain/glosario';
@@ -71,5 +71,15 @@ describe('nombre anterior de la app', () => {
     const r = importarDatos(JSON.stringify({ esquema: 'lupa-energetica', version: 2, estado: { recibo: { kwh: '200' } } }));
     expect(r.ok).toBe(true);
     expect(r.estado.recibo.kwh).toBe('200');
+  });
+});
+
+describe('casa en 3D', () => {
+  it('los datos guardados antes de que existiera reciben la casa inicial', () => {
+    expect(migrarEstado({ recibo: {} }).casa).toEqual(ESTADO_INICIAL.casa);
+  });
+  it('descarta lo que no tiene la forma esperada', () => {
+    const { casa } = migrarEstado({ casa: { ancho: 9, ubicacion: ['x', 1], paneles: ['frente:0:0', 3], extra: 1 } });
+    expect(casa).toEqual({ ...ESTADO_INICIAL.casa, ancho: '9', paneles: ['frente:0:0'] });
   });
 });

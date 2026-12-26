@@ -81,7 +81,7 @@ export function CampoSelect({ id, etiqueta, valor, onCambio, opciones, vacio = '
     <div className={`campo ${ancho ? 'campo-ancho' : ''}`}>
       <Etiqueta id={id} etiqueta={etiqueta} termino={termino} oculta={compacto} />
       <select id={id} value={valor} onChange={(e) => onCambio(e.target.value)}>
-        <option value="">{vacio}</option>
+        {vacio !== null && <option value="">{vacio}</option>}
         {opciones.map((o) => (
           <option key={o.valor} value={o.valor}>{o.etiqueta}</option>
         ))}

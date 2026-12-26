@@ -1,4 +1,5 @@
 import { periodoVacio } from './periodos';
+import { CASA_INICIAL } from './cubierta';
 import { CAMPOS_DETALLE } from './detalle';
 
 // Valores de referencia; el usuario los verifica con su comercializador y los edita
@@ -27,6 +28,7 @@ export const ESTADO_INICIAL = {
   meta: 10,                                 // % de reducción que se propone
   parametros: { fe: '0.22', ...PARAMETROS_TARIFARIOS }, // factor de emisión y tarifas de referencia, editables
   solar: { hsp: '', pr: '0.8', cobertura: '', panelW: '', costoKwp: '' },
+  casa: CASA_INICIAL,                       // forma, cubierta y paneles de la casa en 3D
   madurez: Array(6).fill(null),             // sin responder
   acciones: [],                             // { id, medidaId | null, descripcion, fecha, costo }
 };
