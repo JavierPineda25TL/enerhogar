@@ -88,8 +88,31 @@ function Comparacion({ c, etiquetas }) {
           : <><strong>{signo(c.variacionKwh)}{f(c.variacionKwh)} %</strong> en kWh totales.</>}
         {c.diferenciaDias !== null && c.diferenciaDias !== 0 && ` Diferencia de duración: ${signo(c.diferenciaDias)}${c.diferenciaDias} días.`}
       </p>
+      {c.variacionKwhDia !== null && <AntesYAhora c={c} etiquetas={etiquetas} />}
       {c.aviso && <p className="nivel medio">{c.aviso}</p>}
     </div>
+  );
+}
+
+// Los dos periodos dibujados a la misma escala
+function AntesYAhora({ c, etiquetas }) {
+  const max = Math.max(c.kwhDiaAnterior, c.kwhDiaActual) || 1;
+  const filas = [
+    { i: c.indiceAnterior, valor: c.kwhDiaAnterior },
+    { i: c.indiceActual, valor: c.kwhDiaActual, actual: true },
+  ];
+  return (
+    <dl className="antes-ahora">
+      {filas.map((x) => (
+        <div key={x.i}>
+          <dt>{etiquetas[x.i]}</dt>
+          <dd>
+            <i className={x.actual ? 'actual' : undefined} style={{ transform: `scaleX(${x.valor / max})` }} />
+            <span>{f(x.valor)} kWh/día</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -125,7 +148,10 @@ function SinSuficientes({ analisis: a, etiquetas }) {
 
 function Leyenda({ analisis, vista }) {
   const { nombreSerie, refs, noReales } = configurarVista(analisis, vista);
-  const items = [{ nombre: nombreSerie, color: COLORES.serie }, ...refs.map((r) => ({ ...r, linea: true }))];
+  const series = vista === 'tendencia'
+    ? [{ nombre: 'Periodo actual', color: COLORES.actual }, { nombre: 'Periodos anteriores', color: COLORES.serie }]
+    : [{ nombre: nombreSerie, color: COLORES.serie }];
+  const items = [...series, ...refs.map((r) => ({ ...r, linea: true }))];
   return (
     <div className="leyenda">
       {items.map((it) => (

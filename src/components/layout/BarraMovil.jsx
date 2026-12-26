@@ -31,13 +31,11 @@ export function BarraMovil({ activa, onIr, completas }) {
 
   return (
     <nav className="barra-movil" aria-label="Secciones" ref={barra}>
-      {abierto && (
-        <ul className="menu menu-mas" id="menu-mas">
-          {RESTO.map((s) => (
-            <li key={s.id}><EnlaceSeccion s={s} activa={activa} onIr={ir} completas={completas} /></li>
-          ))}
-        </ul>
-      )}
+      <ul className={`menu menu-mas ${abierto ? 'abierto' : ''}`} id="menu-mas">
+        {RESTO.map((s) => (
+          <li key={s.id}><EnlaceSeccion s={s} activa={activa} onIr={ir} completas={completas} /></li>
+        ))}
+      </ul>
       <div className="barra-movil-botones">
         {PRINCIPALES.map((s) => (
           <a key={s.id} href={`#${s.id}`} className={s.id === activa ? 'activo' : undefined}

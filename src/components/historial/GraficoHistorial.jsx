@@ -3,7 +3,7 @@ import { useTamano } from '../../hooks/useTamano';
 import { formatoNumero } from '../../domain/utilidades';
 import { configurarVista, COLORES } from './vistas';
 
-const MARGEN = { izq: 52, der: 14, arr: 22, aba: 30 };
+const MARGEN = { izq: 36, der: 8, arr: 30, aba: 30 };
 const DER_CON_ROTULO = 96; // espacio para nombrar las líneas de referencia
 
 function pasoRedondo(x) {
@@ -12,17 +12,34 @@ function pasoRedondo(x) {
   return (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * p;
 }
 
+function textoReferencia(pct) {
+  const texto = formatoNumero(Math.abs(pct));
+  if (texto === '0') return 'Igual a tu referencia';
+  return `${texto} % ${pct > 0 ? 'sobre' : 'bajo'} tu referencia`;
+}
+
 export function GraficoHistorial({ analisis, vista, etiquetas, bajo = false }) {
   const ref = useRef(null);
   const rayas = `rayas${useId()}`;
   const [senalado, setSenalado] = useState(null);
   const { ancho, alto } = useTamano(ref);
-  const { valores, refs, barras, desdeCero, fuera, noReales, unidad } = configurarVista(analisis, vista);
+  const { valores, refs, barras, desdeCero, banda, fuera, noReales, unidad } = configurarVista(analisis, vista);
 
   const angosto = ancho < 520;
   const M = { ...MARGEN, der: angosto ? MARGEN.der : DER_CON_ROTULO };
   const x = (i) => M.izq + ((i + 0.5) * (ancho - M.izq - M.der)) / 12;
   const punto = valores.find((v) => v.indice === senalado);
+
+  // Con el gráfico enfocado, las flechas recorren los periodos
+  const alPulsar = (e) => {
+    if (e.key === 'Escape') { setSenalado(null); return; }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const pos = valores.findIndex((v) => v.indice === senalado);
+    const paso = e.key === 'ArrowRight' ? 1 : -1;
+    const siguiente = pos === -1 ? valores.length - 1 : Math.min(valores.length - 1, Math.max(0, pos + paso));
+    setSenalado(valores[siguiente].indice);
+  };
 
   let svg = null;
   if (ancho > 0 && alto > 0) {
@@ -40,7 +57,7 @@ export function GraficoHistorial({ analisis, vista, etiquetas, bajo = false }) {
 
     const paso = pasoRedondo((hi - lo) / 4);
     const ticks = [];
-    for (let t = Math.ceil(lo / paso) * paso; t <= hi; t += paso) ticks.push(t);
+    for (let t = Math.ceil(lo / paso) * paso; t <= hi; t += paso) ticks.push(t || 0); // evita el «−0»
 
     const anchoBarra = (pw / 12) * 0.6;
 
@@ -49,33 +66,40 @@ export function GraficoHistorial({ analisis, vista, etiquetas, bajo = false }) {
         <defs>
           <pattern id={rayas} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="6" height="6" fill="var(--superficie)" />
-            <line x1="0" y1="0" x2="0" y2="6" stroke={COLORES.serie} strokeWidth="3" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke={COLORES.serie} strokeWidth="2.5" />
           </pattern>
         </defs>
         <text x={0} y={12} className="eje-unidad">{unidad}</text>
+        {banda && (
+          <rect className="banda" x={M.izq} width={pw} y={y(banda.hasta)} height={y(banda.desde) - y(banda.hasta)} />
+        )}
         {ticks.map((t) => (
           <g key={t}>
-            <line className="rejilla" x1={M.izq} x2={ancho - M.der} y1={y(t)} y2={y(t)} />
-            <text x={M.izq - 6} y={y(t) + 4} textAnchor="end">{formatoNumero(t)}</text>
+            <line className={t === 0 ? 'eje' : 'rejilla'} x1={M.izq} x2={ancho - M.der} y1={y(t)} y2={y(t)} />
+            <text x={M.izq - 10} y={y(t) + 4} textAnchor="end">{formatoNumero(t)}</text>
           </g>
         ))}
 
         {etiquetas.map((e, i) =>
           angosto && i % 2 === 0 && i !== 11 ? null : (
-            <text key={i} x={x(i)} y={alto - 8} textAnchor="middle">{e}</text>
+            <text key={i} x={x(i)} y={alto - 8} textAnchor="middle" className={i === senalado || i === 11 ? 'mes-fuerte' : undefined}>{e}</text>
           ))}
 
+        {punto && (
+          <rect className="columna" x={x(punto.indice) - pw / 24} y={M.arr} width={pw / 12} height={ph} rx="6" />
+        )}
+
         {barras && valores.map((p) => (
-          <rect key={p.indice} x={x(p.indice) - anchoBarra / 2} y={y(p.valor)}
-            width={anchoBarra} height={y(0) - y(p.valor)} rx="3"
-            fill={noReales.has(p.indice) ? `url(#${rayas})` : p.indice === 11 ? COLORES.serie : COLORES.pasado}
+          <rect key={p.indice} className="barra" x={x(p.indice) - anchoBarra / 2} y={y(p.valor)}
+            width={anchoBarra} height={y(0) - y(p.valor)} rx="4"
+            fill={noReales.has(p.indice) ? `url(#${rayas})` : p.indice === 11 ? COLORES.actual : COLORES.serie}
             stroke={noReales.has(p.indice) ? COLORES.serie : 'none'} />
         ))}
 
         {refs.map((r) => (
           <g key={r.nombre}>
             <line x1={M.izq} x2={ancho - M.der} y1={y(r.valor)} y2={y(r.valor)}
-              stroke={r.color} strokeWidth="1.5" strokeDasharray={r.guion} />
+              stroke={r.color} strokeWidth="1.25" strokeDasharray={r.guion} />
             {!angosto && (
               <text x={ancho - M.der + 8} y={y(r.valor) - 2} className="rotulo">
                 {r.corto}
@@ -86,16 +110,16 @@ export function GraficoHistorial({ analisis, vista, etiquetas, bajo = false }) {
         ))}
 
         {!barras && (
-          <polyline fill="none" stroke={COLORES.serie} strokeWidth="2.5"
+          <polyline className="linea" fill="none" stroke={COLORES.serie} strokeWidth="2" strokeLinejoin="round"
             points={valores.map((p) => `${x(p.indice)},${y(p.valor)}`).join(' ')} />
         )}
         {!barras && valores.map((p) => {
-          const color = fuera.has(p.indice) ? COLORES.limite : COLORES.serie;
+          const color = fuera.has(p.indice) ? COLORES.limite : p.indice === 11 ? COLORES.actual : COLORES.serie;
           const hueco = noReales.has(p.indice);
           return (
             <circle key={p.indice} cx={x(p.indice)} cy={y(p.valor)}
-              r={fuera.has(p.indice) ? 6 : 4.5}
-              fill={hueco ? 'var(--superficie)' : color} stroke={color} strokeWidth={hueco ? 2.5 : 0} />
+              r={fuera.has(p.indice) || p.indice === senalado ? 6 : 4.5}
+              fill={hueco ? 'var(--superficie)' : color} stroke={hueco ? color : 'var(--superficie)'} strokeWidth="2" />
           );
         })}
 
@@ -110,14 +134,21 @@ export function GraficoHistorial({ analisis, vista, etiquetas, bajo = false }) {
 
   return (
     <figure className="grafico">
-      <div className={`figura ${bajo ? 'figura-baja' : ''}`} ref={ref}>
+      <div className={`figura ${bajo ? 'figura-baja' : ''}`} ref={ref} tabIndex={0} role="group"
+        aria-label="Gráfico del consumo. Usa las flechas izquierda y derecha para leer cada periodo."
+        onKeyDown={alPulsar} onBlur={() => setSenalado(null)}>
         {svg}
-        {punto && (
-          <div className="globo" style={{ left: Math.min(Math.max(x(punto.indice), 70), ancho - 70) }}>
-            <b>{formatoNumero(punto.valor)} {unidad}</b>
-            <span>{etiquetas[punto.indice]}{noReales.has(punto.indice) && ', lectura no real'}</span>
-          </div>
-        )}
+        <div className="globo-riel" aria-live="polite">
+          {punto && (
+            <div className="globo" style={{ transform: `translateX(${Math.min(Math.max(x(punto.indice), 92), ancho - 92)}px) translateX(-50%)` }}>
+              <span>{etiquetas[punto.indice]}{noReales.has(punto.indice) && ', lectura no real'}</span>
+              <b>{formatoNumero(punto.valor)} {unidad}</b>
+              {vista === 'tendencia' && analisis.lineaBase > 0 && (
+                <span>{textoReferencia((punto.valor / analisis.lineaBase - 1) * 100)}</span>
+              )}
+            </div>
+          )}
+        </div>
       </div>
       <figcaption className="fuente">
         Datos de tus facturas en {unidad}, de {etiquetas[0]} a {etiquetas[11]}.

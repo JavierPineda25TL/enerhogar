@@ -2,12 +2,14 @@ import { useRef, useState } from 'react';
 import { useHogar } from '../../hooks/useHogar';
 import { exportarDatos, importarDatos } from '../../state/persistencia';
 import { Icono } from '../ui/Icono';
+import { useConfirmacion } from '../ui/Confirmacion';
 
 // Exportar, importar y borrar los datos guardados en este navegador
 export function TusDatos() {
   const { estado, dispatch } = useHogar();
   const archivo = useRef(null);
   const [mensaje, setMensaje] = useState(null);
+  const [confirmar, dialogo] = useConfirmacion();
 
   const exportar = () => {
     const blob = new Blob([exportarDatos(estado)], { type: 'application/json' });
@@ -29,7 +31,12 @@ export function TusDatos() {
       setMensaje({ tono: 'malo', texto: `No se importó nada: ${r.error}` });
       return;
     }
-    if (!window.confirm('Los datos del archivo reemplazarán todo lo que tienes ahora en este navegador. ¿Continuar?')) {
+    const seguir = await confirmar({
+      titulo: '¿Reemplazar tus datos?',
+      texto: 'Los datos del archivo reemplazarán todo lo que tienes ahora en este navegador.',
+      accion: 'Reemplazar datos',
+    });
+    if (!seguir) {
       setMensaje({ tono: 'medio', texto: 'Importación cancelada. Tus datos no cambiaron.' });
       return;
     }
@@ -37,8 +44,14 @@ export function TusDatos() {
     setMensaje({ tono: 'bueno', texto: 'Datos importados.' });
   };
 
-  const borrar = () => {
-    if (window.confirm('Se borrarán todos los datos guardados en este navegador. ¿Continuar?')) {
+  const borrar = async () => {
+    const seguir = await confirmar({
+      titulo: '¿Borrar todos los datos?',
+      texto: 'Se borrarán todos los datos guardados en este navegador. No se pueden recuperar si no los exportaste antes.',
+      accion: 'Borrar datos',
+      peligro: true,
+    });
+    if (seguir) {
       dispatch({ tipo: 'REINICIAR' });
       setMensaje({ tono: 'medio', texto: 'Datos borrados.' });
     }
@@ -61,6 +74,7 @@ export function TusDatos() {
         <button type="button" className="secundario peligro" onClick={borrar}>Borrar todos los datos</button>
       </div>
       <p aria-live="polite">{mensaje && <span className={`nivel ${mensaje.tono}`}>{mensaje.texto}</span>}</p>
+      {dialogo}
     </fieldset>
   );
 }

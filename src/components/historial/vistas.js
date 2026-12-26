@@ -1,4 +1,4 @@
-export const COLORES = { serie: 'var(--azul)', pasado: 'var(--azul-claro)', base: 'var(--tinta)', media: 'var(--tinta)', limite: 'var(--rojo)', cero: 'var(--suave)' };
+export const COLORES = { actual: 'var(--verde)', serie: 'var(--petroleo-claro)', base: 'var(--tinta)', media: 'var(--tinta)', limite: 'var(--rojo)', borde: 'var(--suave)', cero: 'var(--suave)' };
 
 export function configurarVista(a, vista) {
   const noReales = new Set(a.puntos.filter((p) => !p.real).map((p) => p.indice));
@@ -20,9 +20,10 @@ export function configurarVista(a, vista) {
       valores: a.puntos,
       refs: [
         { valor: a.media, nombre: 'Promedio', corto: 'Promedio', color: COLORES.media, guion: '' },
-        { valor: a.ucl, nombre: 'Límite superior del rango habitual', corto: 'Máx. habitual', color: COLORES.limite, guion: '6 4' },
-        { valor: a.lcl, nombre: 'Límite inferior del rango habitual', corto: 'Mín. habitual', color: COLORES.limite, guion: '6 4' },
+        { valor: a.ucl, nombre: 'Límite superior del rango habitual', corto: 'Máx. habitual', color: COLORES.borde, guion: '6 4' },
+        { valor: a.lcl, nombre: 'Límite inferior del rango habitual', corto: 'Mín. habitual', color: COLORES.borde, guion: '6 4' },
       ],
+      banda: { desde: a.lcl, hasta: a.ucl },
       barras: false, desdeCero: false,
       fuera: new Set(a.fueraDeControl.map((p) => p.indice)),
     };
