@@ -10,7 +10,7 @@ export function PortadaInforme({ resumen }) {
   return (
     <section className="portada" aria-hidden="true">
       <div className="portada-marca">
-        <img src="/logo.png" alt="" width="44" height="44" />
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" width="44" height="44" />
       </div>
       <p>Informe informativo del consumo de energía del hogar</p>
       <h1>EnerHogar</h1>

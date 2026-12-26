@@ -67,6 +67,11 @@ Abre la dirección que aparece en la terminal (normalmente `http://localhost:517
 | `npm test` | Ejecuta las pruebas (Vitest) |
 | `npm run lint` | Revisa el código (Oxlint) |
 
+## Publicarla
+
+Cada cambio que llega a `main` se prueba y se publica solo en GitHub Pages
+(`.github/workflows/publicar.yml`). Requiere elegir una vez **Settings → Pages → Source → GitHub Actions**.
+
 ## Cómo está hecho
 
 - React 19 + Vite, sin servidor ni base de datos.
