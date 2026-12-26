@@ -10,6 +10,15 @@ export function aNumero(valor) {
   return n;
 }
 
+// Campos en pesos: la factura escribe "231.400" y ese punto separa miles, no decimales.
+export const quitarMiles = (texto) => texto.replace(/\.(?=\d{3}(?!\d))/g, '');
+
+// Cómo se muestra un valor en pesos mientras no se está editando: 231400 → "231.400"
+export function conMiles(valor) {
+  const n = aNumero(valor);
+  return n === null ? valor : new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2, useGrouping: 'always' }).format(n);
+}
+
 // Promedio de los valores válidos de una lista (ignora vacíos)
 export function promedio(lista) {
   const validos = lista.map(aNumero).filter((n) => n !== null);

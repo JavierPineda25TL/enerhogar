@@ -4,8 +4,8 @@ import { ResultadoSolar } from './ResultadoSolar';
 export function SeccionSolar({ solar }) {
   return (
     <section className="seccion">
-      <h2>¿Y si lo cubres con energía solar?</h2>
-      <p className="ayuda">
+      <h1>¿Y si lo cubres con energía solar?</h1>
+      <p className="entradilla">
         Primero eficiencia, después generación: el sistema se calcula con el consumo que queda después de las medidas marcadas.
       </p>
       <div className="dos-columnas">

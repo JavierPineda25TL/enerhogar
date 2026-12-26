@@ -35,41 +35,43 @@ export function SeccionHistorial({ analisis, analisisKwh, etiquetas, diasRecibo,
 
   return (
     <section className="seccion">
-      <h2>Historial: tu consumo en el tiempo</h2>
-      <p className="ayuda">
+      <h1>Historial: tu consumo en el tiempo</h1>
+      <p className="entradilla">
         Comparar por día (kWh/día) evita conclusiones falsas: 300 kWh en 30 días y 330 kWh en 33 días son el mismo consumo diario.
       </p>
 
-      <HistorialInputs etiquetas={etiquetas} diasRecibo={diasRecibo} puntos={analisis.puntos} />
-
-      {analisis.avisoDias && <p className="aviso">{analisis.avisoDias}</p>}
-      {analisis.excluidos > 0 && (
-        <p className="aviso">
-          {analisis.excluidos === 1 ? 'Un periodo tiene' : `${analisis.excluidos} periodos tienen`} lectura estimada,
-          promedio o de ajuste: se muestran rayados o con punto hueco y no entran en tu historial de referencia.
-        </p>
-      )}
-
-      {analisis.comparacion && <Comparacion c={analisis.comparacion} etiquetas={etiquetas} />}
-      {variaciones.length > 0 && <MensajesVariacion variaciones={variaciones} />}
-
-      {a.suficiente ? (
-        <div className="panel">
-          {ESTADOS[a.estado] && <p className="nivel medio">{ESTADOS[a.estado]}</p>}
-          <div className="controles-grafico">
-            <Tabs opciones={unidades} activa={a.porDia ? 'dia' : 'kwh'} onCambio={setUnidad} etiqueta="Unidad del gráfico" />
-            <Tabs opciones={opciones} activa={vistaReal} onCambio={setVista} etiqueta="Tipo de gráfico" />
-          </div>
-          {!a.suficienteControl && (
-            <p className="ayuda">Con 6 periodos o más se activan el rango habitual y la CUSUM.</p>
+      <div className="historial-grid">
+        <div className="historial-lectura">
+          {a.suficiente ? (
+            <div className="panel">
+              {ESTADOS[a.estado] && <p className="ayuda">{ESTADOS[a.estado]}</p>}
+              <div className="controles-grafico">
+                <Tabs opciones={unidades} activa={a.porDia ? 'dia' : 'kwh'} onCambio={setUnidad} etiqueta="Unidad del gráfico" />
+                <Tabs opciones={opciones} activa={vistaReal} onCambio={setVista} etiqueta="Tipo de gráfico" />
+              </div>
+              {!a.suficienteControl && (
+                <p className="ayuda">Con 6 periodos o más se activan el rango habitual y la CUSUM.</p>
+              )}
+              <GraficoHistorial analisis={a} vista={vistaReal} etiquetas={etiquetas} />
+              <Leyenda analisis={a} vista={vistaReal} />
+              <Interpretacion analisis={a} vista={vistaReal} etiquetas={etiquetas} />
+            </div>
+          ) : (
+            <SinSuficientes analisis={a} etiquetas={etiquetas} />
           )}
-          <GraficoHistorial analisis={a} vista={vistaReal} etiquetas={etiquetas} />
-          <Leyenda analisis={a} vista={vistaReal} />
-          <Interpretacion analisis={a} vista={vistaReal} etiquetas={etiquetas} />
+          {analisis.avisoDias && <p className="aviso">{analisis.avisoDias}</p>}
+          {analisis.excluidos > 0 && (
+            <p className="aviso">
+              {analisis.excluidos === 1 ? 'Un periodo tiene' : `${analisis.excluidos} periodos tienen`} lectura estimada,
+              promedio o de ajuste: se muestran rayados o con punto hueco y no entran en tu historial de referencia.
+            </p>
+          )}
+
+          {analisis.comparacion && <Comparacion c={analisis.comparacion} etiquetas={etiquetas} />}
+          {variaciones.length > 0 && <MensajesVariacion variaciones={variaciones} />}
         </div>
-      ) : (
-        <SinSuficientes analisis={a} etiquetas={etiquetas} />
-      )}
+        <HistorialInputs etiquetas={etiquetas} diasRecibo={diasRecibo} puntos={analisis.puntos} />
+      </div>
     </section>
   );
 }
@@ -123,11 +125,11 @@ function SinSuficientes({ analisis: a, etiquetas }) {
 
 function Leyenda({ analisis, vista }) {
   const { nombreSerie, refs, noReales } = configurarVista(analisis, vista);
-  const items = [{ nombre: nombreSerie, color: COLORES.serie }, ...refs];
+  const items = [{ nombre: nombreSerie, color: COLORES.serie }, ...refs.map((r) => ({ ...r, linea: true }))];
   return (
     <div className="leyenda">
       {items.map((it) => (
-        <span key={it.nombre}><i style={{ background: it.color }} />{it.nombre}</span>
+        <span key={it.nombre}><i className={it.linea ? 'muestra-linea' : 'muestra-serie'} style={{ color: it.color }} />{it.nombre}</span>
       ))}
       {noReales.size > 0 && (
         <span><i className="muestra-rayas" />Lectura estimada, promedio o ajuste (no entra en la referencia)</span>
@@ -148,7 +150,7 @@ function MensajesVariacion({ variaciones }) {
           </li>
         ))}
       </ul>
-      <p className="ayuda">Puedes marcar qué cambió en la tarjeta de cada periodo, arriba. Es opcional.</p>
+      <p className="ayuda">Puedes marcar qué cambió en la tabla de periodos. Es opcional.</p>
     </div>
   );
 }

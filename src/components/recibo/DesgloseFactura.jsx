@@ -1,4 +1,5 @@
 import { formatoPesos, formatoNumero } from '../../domain/utilidades';
+import { BarraPago } from './BarraPago';
 import { OrigenDato } from '../ui/OrigenDato';
 
 export function DesgloseFactura({ factura, comparacion: c }) {
@@ -11,6 +12,8 @@ export function DesgloseFactura({ factura, comparacion: c }) {
         El total del recibo puede incluir aseo, alumbrado público, intereses, saldos o ajustes.
         Aquí se separan para no mezclarlos con el precio del kWh.
       </p>
+
+      <BarraPago comparacion={c} />
 
       <div className="bloque">
         <h3>Energía estimada por la app <OrigenDato tipo="estimacion" /></h3>

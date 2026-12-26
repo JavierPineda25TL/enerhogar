@@ -1,4 +1,6 @@
-import { aNumero } from '../../domain/utilidades';
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { aNumero, conMiles, quitarMiles } from '../../domain/utilidades';
 import { leerFecha } from '../../domain/periodos';
 import { Etiqueta } from './Etiqueta';
 
@@ -7,23 +9,39 @@ function Pie({ error, ayuda }) {
   return ayuda ? <small className="ayuda">{ayuda}</small> : null;
 }
 
-export function CampoNumero({ id, etiqueta, valor, onCambio, unidad, ayuda, placeholder, termino }) {
+const EN_PESOS = ['$', '$/kWp'];
+
+export function CampoNumero({ id, etiqueta, valor, onCambio, unidad, ayuda, placeholder, termino, compacto = false }) {
+  const [editando, setEditando] = useState(false);
   const invalido = valor !== '' && aNumero(valor) === null;
+  const pesos = EN_PESOS.includes(unidad);
+
+  // En pesos se edita sin separadores. El cambio de texto borraría la selección
+  // que deja el tabulador, así que se vuelve a seleccionar todo.
+  const alEnfocar = (e) => {
+    const campo = e.currentTarget;
+    flushSync(() => setEditando(true));
+    if (pesos) campo.select();
+  };
 
   return (
     <div className="campo">
-      <Etiqueta id={id} etiqueta={etiqueta} termino={termino} />
+      <Etiqueta id={id} etiqueta={etiqueta} termino={termino} oculta={compacto} />
       <div className="campo-entrada">
+        {pesos && <span className="unidad unidad-antes">$</span>}
         <input
           id={id}
           type="text"
           inputMode="decimal"
-          value={valor}
+          autoComplete="off"
+          value={pesos && !editando ? conMiles(valor) : valor}
           placeholder={placeholder}
-          onChange={(e) => onCambio(e.target.value)}
+          onFocus={alEnfocar}
+          onBlur={() => setEditando(false)}
+          onChange={(e) => onCambio(pesos ? quitarMiles(e.target.value) : e.target.value)}
           aria-invalid={invalido}
         />
-        {unidad && <span className="unidad">{unidad}</span>}
+        {unidad && unidad !== '$' && !compacto && <span className="unidad">{unidad.replace('$/', 'por ')}</span>}
       </div>
       <Pie error={invalido && 'Escribe un número positivo'} ayuda={ayuda} />
     </div>
@@ -53,10 +71,10 @@ export function CampoFecha({ id, etiqueta, valor, onCambio, ayuda, error, termin
   );
 }
 
-export function CampoSelect({ id, etiqueta, valor, onCambio, opciones, vacio = 'Selecciona…', ayuda, termino }) {
+export function CampoSelect({ id, etiqueta, valor, onCambio, opciones, vacio = 'Selecciona…', ayuda, termino, compacto = false, ancho = false }) {
   return (
-    <div className="campo">
-      <Etiqueta id={id} etiqueta={etiqueta} termino={termino} />
+    <div className={`campo ${ancho ? 'campo-ancho' : ''}`}>
+      <Etiqueta id={id} etiqueta={etiqueta} termino={termino} oculta={compacto} />
       <select id={id} value={valor} onChange={(e) => onCambio(e.target.value)}>
         <option value="">{vacio}</option>
         {opciones.map((o) => (

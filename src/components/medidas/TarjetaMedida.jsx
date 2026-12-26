@@ -4,8 +4,6 @@ import { CampoNumero, CampoFecha } from '../ui/Campos';
 import { OrigenDato } from '../ui/OrigenDato';
 import { formatoNumero as f, formatoPesos, formatoRetorno } from '../../domain/utilidades';
 
-const TONO_TIPO = { 'Bajo costo': 'bueno', 'Costo moderado': 'medio', 'Cambio tecnológico': 'malo' };
-
 export function TarjetaMedida({ medida: m, realizada }) {
   const { estado, dispatch } = useHogar();
   const [marcando, setMarcando] = useState(false);
@@ -32,7 +30,7 @@ export function TarjetaMedida({ medida: m, realizada }) {
         <input type="checkbox" id={`med-${m.id}`} checked={m.activa}
           onChange={() => dispatch({ tipo: 'ALTERNAR_MEDIDA', id: m.id })} />
         <label htmlFor={`med-${m.id}`}>{m.nombre}</label>
-        <span className={`nivel ${TONO_TIPO[m.tipo]}`}>{m.tipo}</span>
+        <span className="nivel neutro">{m.tipo}</span>
       </div>
       <p className="ayuda">
         Aplica a: {m.afectados.join(', ')}. Reducción de referencia: {f(m.reduccion * 100)} %.

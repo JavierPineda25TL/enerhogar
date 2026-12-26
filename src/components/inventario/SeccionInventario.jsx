@@ -9,8 +9,8 @@ export function SeccionInventario({ analisis }) {
 
   return (
     <section className="seccion">
-      <h2>Inventario de equipos y Pareto de consumo</h2>
-      <p className="ayuda">
+      <h1>Inventario de equipos y Pareto de consumo</h1>
+      <p className="entradilla">
         kWh/mes = potencia × cantidad × horas al día × uso % × 30 días ÷ 1.000.
         El Pareto separa los usos significativos de la energía: los pocos equipos que suman el 80 %.
       </p>
@@ -37,7 +37,7 @@ export function SeccionInventario({ analisis }) {
               <strong>Usos significativos ({usos.length}):</strong>{' '}
               {usos.map((u) => u.nombre || 'Sin nombre').join(', ')}.
             </p>
-            <p className="ayuda">En naranja, los equipos dentro del 80 % acumulado.</p>
+            <p className="ayuda">En amarillo, los equipos dentro del 80 % acumulado.</p>
           </div>
         ) : (
           <div className="panel vacio">

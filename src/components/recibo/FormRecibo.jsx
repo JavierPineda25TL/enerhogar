@@ -6,9 +6,12 @@ import { formatoNumero } from '../../domain/utilidades';
 import { TusDatos } from './TusDatos';
 import { PRIVACIDAD } from '../../domain/limites';
 
-const CAMPOS = [
-  { campo: 'kwh', etiqueta: 'Consumo del periodo', unidad: 'kWh', termino: 'kwh', ayuda: 'Aparece como "consumo" o "energía activa" en el recibo' },
-  { campo: 'cu', etiqueta: 'Costo unitario (CU)', unidad: '$/kWh', termino: 'cu', ayuda: 'Valor del kWh antes de subsidios' },
+const CAMPOS_CONSUMO = [
+  { campo: 'kwh', etiqueta: 'Consumo del periodo', unidad: 'kWh', termino: 'kwh', ayuda: 'Aparece como «consumo» o «energía activa»' },
+  { campo: 'cu', etiqueta: 'Costo unitario (CU)', unidad: '$/kWh', termino: 'cu', ayuda: 'Valor en pesos del kWh antes de subsidios' },
+];
+
+const CAMPOS_HOGAR = [
   { campo: 'personas', etiqueta: 'Personas en el hogar', unidad: '' },
   { campo: 'area', etiqueta: 'Área de la vivienda', unidad: 'm²' },
   { campo: 'ingreso', etiqueta: 'Ingreso mensual del hogar', unidad: '$', ayuda: 'Opcional: para medir la asequibilidad' },
@@ -59,17 +62,18 @@ export function FormRecibo() {
       <fieldset className="grupo">
         <legend>Consumo y tarifa</legend>
         <div className="grid-campos">
-          <CampoSelect id="tipoUsuario" etiqueta="Tipo de usuario" vacio="Sin indicar" valor={recibo.tipoUsuario}
-            onCambio={actualizar('tipoUsuario')} opciones={TIPOS_USUARIO} />
-          <CampoSelect id="estrato" etiqueta="Estrato" valor={recibo.estrato}
-            onCambio={actualizar('estrato')} opciones={ESTRATOS} />
-          <CampoSelect id="cs" etiqueta="Consumo de subsistencia" valor={recibo.cs} termino="subsistencia"
-            onCambio={actualizar('cs')} opciones={opcionesSubsistencia(estado.parametros)} />
-          {CAMPOS.map((c) => (
+          {CAMPOS_CONSUMO.map((c) => (
             <CampoNumero key={c.campo} id={c.campo} etiqueta={c.etiqueta}
               unidad={c.unidad} ayuda={c.ayuda} termino={c.termino}
               valor={recibo[c.campo]} onCambio={actualizar(c.campo)} />
           ))}
+          <CampoSelect id="estrato" etiqueta="Estrato" valor={recibo.estrato}
+            onCambio={actualizar('estrato')} opciones={ESTRATOS} />
+          <CampoSelect id="tipoUsuario" etiqueta="Tipo de usuario" vacio="Sin indicar" valor={recibo.tipoUsuario}
+            onCambio={actualizar('tipoUsuario')} opciones={TIPOS_USUARIO} />
+          <CampoSelect id="cs" ancho etiqueta="Consumo de subsistencia" valor={recibo.cs} termino="subsistencia"
+            onCambio={actualizar('cs')} opciones={opcionesSubsistencia(estado.parametros)}
+            ayuda="Depende de la altura de tu municipio sobre el nivel del mar" />
         </div>
       </fieldset>
 
@@ -84,6 +88,17 @@ export function FormRecibo() {
           ))}
           <CampoTexto id="comercializador" etiqueta="Comercializador" valor={recibo.comercializador}
             onCambio={actualizar('comercializador')} ayuda="Opcional: la empresa que te factura la energía" />
+        </div>
+      </fieldset>
+
+      <fieldset className="grupo">
+        <legend>Tu hogar</legend>
+        <div className="grid-campos">
+          {CAMPOS_HOGAR.map((c) => (
+            <CampoNumero key={c.campo} id={c.campo} etiqueta={c.etiqueta}
+              unidad={c.unidad} ayuda={c.ayuda} termino={c.termino}
+              valor={recibo[c.campo]} onCambio={actualizar(c.campo)} />
+          ))}
         </div>
       </fieldset>
 

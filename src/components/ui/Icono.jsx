@@ -12,6 +12,7 @@ const TRAZOS = {
   derecha: <path d="M5 12h14M13 6l6 6-6 6" />,
   izquierda: <path d="M19 12H5M11 6l-6 6 6 6" />,
   check: <path d="M20 6 9 17l-5-5" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   rayo: <path d="M13 2 4 14h7l-1 8 9-12h-7Z" />,
   libro: <><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5v-2Z" /><path d="M8 7h8M8 11h6" /></>,
   calendario: <><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></>,

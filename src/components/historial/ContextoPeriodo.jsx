@@ -13,7 +13,7 @@ export function ContextoPeriodo({ indice, periodo, variacion }) {
   return (
     <details className="contexto" open={motivos.length > 0 || periodo.nota !== ''}>
       <summary>
-        {variacion > 0 ? 'Subió' : 'Bajó'} {formatoNumero(Math.abs(variacion))} % · ¿Qué cambió? <small>(opcional)</small>
+        {variacion > 0 ? 'Subió' : 'Bajó'} {formatoNumero(Math.abs(variacion))} %. ¿Qué cambió? <small>(opcional)</small>
       </summary>
       <div className="contexto-opciones">
         {MOTIVOS.map((m) => (
