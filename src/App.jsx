@@ -1,4 +1,5 @@
 import { BarraLateral } from './components/layout/BarraLateral';
+import { BarraSuperior } from './components/layout/BarraSuperior';
 import { BarraMovil } from './components/layout/BarraMovil';
 import { AccionesInforme } from './components/layout/AccionesInforme';
 import { Pasos } from './components/layout/Pasos';
@@ -68,9 +69,10 @@ function App() {
       <a className="saltar" href="#contenido" onClick={(e) => { e.preventDefault(); document.getElementById('contenido').focus(); }}>
         Saltar al contenido
       </a>
-      <BarraLateral activa={activa} onIr={ir} completas={completas} acciones={acciones} />
+      <BarraLateral activa={activa} onIr={ir} completas={completas} />
 
       <div className="principal">
+        <BarraSuperior activa={activa} onIr={ir} recibo={estado.recibo} acciones={acciones} />
         <main className="contenido" id="contenido" tabIndex={-1}>
           <PortadaInforme resumen={resumen} />
           <InformeDetalle recibo={estado.recibo} r={r} />

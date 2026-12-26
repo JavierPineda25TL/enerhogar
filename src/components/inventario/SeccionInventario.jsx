@@ -37,7 +37,7 @@ export function SeccionInventario({ analisis }) {
               <strong>Usos significativos ({usos.length}):</strong>{' '}
               {usos.map((u) => u.nombre || 'Sin nombre').join(', ')}.
             </p>
-            <p className="ayuda">En amarillo, los equipos dentro del 80 % acumulado.</p>
+            <p className="ayuda">En verde, los equipos dentro del 80 % acumulado.</p>
           </div>
         ) : (
           <div className="panel vacio">

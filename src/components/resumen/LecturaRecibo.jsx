@@ -61,7 +61,7 @@ function Pago({ r }) {
   );
 }
 
-// El recibo a un lado, editable, y al otro lo que significa
+// Lo que significa el recibo y, al lado, los datos editables de donde sale
 export function LecturaRecibo({ r, pendiente, onIr }) {
   const { estado, dispatch } = useHogar();
   const { recibo } = estado;
@@ -70,19 +70,6 @@ export function LecturaRecibo({ r, pendiente, onIr }) {
 
   return (
     <section className="lectura" aria-label="Lectura de tu recibo">
-      <div className="papel">
-        <p className="papel-titulo">Tu recibo de energía</p>
-        {CAMPOS.map(({ campo, etiqueta, unidad }) => (
-          <CampoNumero key={campo} id={`lectura-${campo}`} etiqueta={etiqueta} unidad={unidad}
-            valor={recibo[campo]} placeholder={campo === 'dias' ? diasAuto : undefined}
-            onCambio={(valor) => dispatch({ tipo: 'ACTUALIZAR_RECIBO', campo, valor })} />
-        ))}
-        <button type="button" className="papel-talon" onClick={() => onIr(pendiente?.id ?? 'recibo')}>
-          <span>{!pendiente ? 'Ver el recibo completo' : pendiente.id === 'recibo' ? 'Completar los demás datos' : `Continuar con ${pendiente.etiqueta.toLowerCase()}`}</span>
-          <Icono nombre="derecha" tamano={18} />
-        </button>
-      </div>
-
       <div className="lectura-texto">
         <Titular kwh={kwh} dias={r.dias} />
         {kwh === null && r.comparacionRecibo.totalPagar === null ? (
@@ -99,6 +86,19 @@ export function LecturaRecibo({ r, pendiente, onIr }) {
             <Variacion comparacion={r.historial.comparacion} />
           </>
         )}
+      </div>
+
+      <div className="ficha">
+        <p className="ficha-titulo">Tu recibo de energía</p>
+        {CAMPOS.map(({ campo, etiqueta, unidad }) => (
+          <CampoNumero key={campo} id={`lectura-${campo}`} etiqueta={etiqueta} unidad={unidad}
+            valor={recibo[campo]} placeholder={campo === 'dias' ? diasAuto : undefined}
+            onCambio={(valor) => dispatch({ tipo: 'ACTUALIZAR_RECIBO', campo, valor })} />
+        ))}
+        <button type="button" className="ficha-accion" onClick={() => onIr(pendiente?.id ?? 'recibo')}>
+          <span>{!pendiente ? 'Ver el recibo completo' : pendiente.id === 'recibo' ? 'Completar los demás datos' : `Continuar con ${pendiente.etiqueta.toLowerCase()}`}</span>
+          <Icono nombre="derecha" tamano={18} />
+        </button>
       </div>
     </section>
   );
