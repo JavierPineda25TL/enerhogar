@@ -12,7 +12,7 @@ export function PortadaInforme({ resumen }) {
       <div className="portada-marca">
         <img src="/logo.png" alt="" width="44" height="44" />
       </div>
-      <p className="ceja">Informe informativo del consumo de energía del hogar</p>
+      <p>Informe informativo del consumo de energía del hogar</p>
       <h1>EnerHogar</h1>
       <p className="portada-fecha">Generado el {fecha}</p>
 

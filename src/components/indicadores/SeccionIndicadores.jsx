@@ -13,14 +13,14 @@ export function SeccionIndicadores({ indicadores }) {
 
   return (
     <section className="seccion">
-      <h2>Indicadores de consumo de energía</h2>
-      <p className="ayuda">
+      <h1>Indicadores de consumo de energía</h1>
+      <p className="entradilla">
         Indicadores inspirados en el enfoque de las normas ISO 50001 e ISO 50006, adaptado de forma informativa al hogar y agrupados según el trilema energético.
       </p>
       <div className="trilema">
         {DIMENSIONES.map((d) => (
           <div key={d.id} className="trilema-columna">
-            <h3>{d.titulo}</h3>
+            <h2>{d.titulo}</h2>
             <span className="ayuda">{d.sub}</span>
             {indicadores
               .filter((ind) => ind.dimension === d.id)

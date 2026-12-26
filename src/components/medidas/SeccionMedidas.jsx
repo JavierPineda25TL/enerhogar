@@ -11,8 +11,8 @@ export function SeccionMedidas({ medidas, acciones }) {
 
   return (
     <section className="seccion">
-      <h2>Medidas de ahorro y acciones</h2>
-      <p className="ayuda">
+      <h1>Medidas de ahorro y acciones</h1>
+      <p className="entradilla">
         Planear, hacer y verificar: elige medidas, registra cuándo las hiciste y mira cómo cambia tu consumo por día.
         Solo aparecen las medidas que aplican a tus equipos. El ahorro se valora al costo del siguiente kWh.
       </p>

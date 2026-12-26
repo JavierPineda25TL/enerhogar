@@ -5,8 +5,8 @@ import { OrigenDato } from '../ui/OrigenDato';
 export function VistaGlosario() {
   return (
     <section className="seccion">
-      <h2>Cómo leer tu recibo</h2>
-      <p className="ayuda">Las palabras que aparecen en la factura de energía, explicadas de forma sencilla.</p>
+      <h1>Cómo leer tu recibo</h1>
+      <p className="entradilla">Las palabras que aparecen en la factura de energía, explicadas de forma sencilla.</p>
 
       <div className="dos-columnas">
         <div className="panel destacado">

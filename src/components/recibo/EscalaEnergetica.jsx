@@ -26,7 +26,6 @@ export function EscalaEnergetica({ clasificacion }) {
               style={{
                 width: `${40 + i * 9}%`,
                 background: nivel.color,
-                color: [0, 1, 5, 6].includes(i) ? '#fff' : '#1a1a1a',
               }}>
               {nivel.letra}
             </div>

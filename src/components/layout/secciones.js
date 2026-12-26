@@ -5,16 +5,19 @@ export const NIVELES = [
 ];
 
 export const SECCIONES = [
-  { id: 'resumen', nivel: 'basico', etiqueta: 'Resumen de mi consumo', descripcion: 'Cifras clave y avance', icono: 'panel' },
-  { id: 'recibo', nivel: 'basico', etiqueta: 'Mi recibo', descripcion: 'Periodo, factura y otros cobros', icono: 'recibo' },
-  { id: 'historial', nivel: 'basico', etiqueta: 'Historial', descripcion: 'Tu consumo en el tiempo', icono: 'historial' },
-  { id: 'indicadores', nivel: 'basico', etiqueta: 'Indicadores', descripcion: 'Trilema energético', icono: 'indicadores' },
+  { id: 'resumen', nivel: 'basico', corta: 'Resumen', etiqueta: 'Resumen de mi consumo', descripcion: 'Cifras clave y avance', icono: 'panel' },
+  { id: 'recibo', nivel: 'basico', corta: 'Recibo', etiqueta: 'Mi recibo', descripcion: 'Periodo, factura y otros cobros', icono: 'recibo' },
+  { id: 'historial', nivel: 'basico', corta: 'Historial', etiqueta: 'Historial', descripcion: 'Tu consumo en el tiempo', icono: 'historial' },
+  { id: 'indicadores', nivel: 'basico', corta: 'Indicadores', etiqueta: 'Indicadores', descripcion: 'Trilema energético', icono: 'indicadores' },
   { id: 'glosario', nivel: 'basico', etiqueta: 'Cómo leer tu recibo', descripcion: 'Glosario y límites', icono: 'libro' },
   { id: 'equipos', nivel: 'avanzado', etiqueta: 'Equipos', descripcion: 'Inventario y Pareto', icono: 'equipos' },
   { id: 'medidas', nivel: 'avanzado', etiqueta: 'Medidas y acciones', descripcion: 'Ahorro, meta y seguimiento', icono: 'medidas' },
   { id: 'solar', nivel: 'avanzado', etiqueta: 'Energía solar', descripcion: 'Dimensiona tu sistema', icono: 'solar' },
   { id: 'gestion', nivel: 'avanzado', etiqueta: 'Gestión del hogar', descripcion: 'Autoevaluación voluntaria', icono: 'gestion' },
 ];
+
+// Las que llevan nombre corto van en la barra inferior del móvil; el resto, en «Más»
+export const PRINCIPALES = SECCIONES.filter((s) => s.corta);
 
 export const IDS = SECCIONES.map((s) => s.id);
 

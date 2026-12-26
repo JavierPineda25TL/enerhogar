@@ -1,9 +1,10 @@
-import { useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTamano } from '../../hooks/useTamano';
 import { formatoNumero } from '../../domain/utilidades';
 import { configurarVista, COLORES } from './vistas';
 
-const M = { izq: 52, der: 14, arr: 22, aba: 30 }; // márgenes del gráfico
+const MARGEN = { izq: 52, der: 14, arr: 22, aba: 30 };
+const DER_CON_ROTULO = 96; // espacio para nombrar las líneas de referencia
 
 function pasoRedondo(x) {
   const p = 10 ** Math.floor(Math.log10(x || 1));
@@ -11,10 +12,17 @@ function pasoRedondo(x) {
   return (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * p;
 }
 
-export function GraficoHistorial({ analisis, vista, etiquetas }) {
+export function GraficoHistorial({ analisis, vista, etiquetas, bajo = false }) {
   const ref = useRef(null);
+  const rayas = `rayas${useId()}`;
+  const [senalado, setSenalado] = useState(null);
   const { ancho, alto } = useTamano(ref);
   const { valores, refs, barras, desdeCero, fuera, noReales, unidad } = configurarVista(analisis, vista);
+
+  const angosto = ancho < 520;
+  const M = { ...MARGEN, der: angosto ? MARGEN.der : DER_CON_ROTULO };
+  const x = (i) => M.izq + ((i + 0.5) * (ancho - M.izq - M.der)) / 12;
+  const punto = valores.find((v) => v.indice === senalado);
 
   let svg = null;
   if (ancho > 0 && alto > 0) {
@@ -28,7 +36,6 @@ export function GraficoHistorial({ analisis, vista, etiquetas }) {
     lo = desdeCero ? 0 : lo - margen;
     hi += margen;
 
-    const x = (i) => M.izq + ((i + 0.5) * pw) / 12;
     const y = (v) => M.arr + ph - ((v - lo) / (hi - lo)) * ph;
 
     const paso = pasoRedondo((hi - lo) / 4);
@@ -36,17 +43,16 @@ export function GraficoHistorial({ analisis, vista, etiquetas }) {
     for (let t = Math.ceil(lo / paso) * paso; t <= hi; t += paso) ticks.push(t);
 
     const anchoBarra = (pw / 12) * 0.6;
-    const angosto = ancho < 520;
 
     svg = (
       <svg width={ancho} height={alto} role="img" aria-label={`Gráfico de ${vista} del consumo en ${unidad}`}>
         <defs>
-          <pattern id="rayas-no-real" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <pattern id={rayas} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="6" height="6" fill="var(--superficie)" />
             <line x1="0" y1="0" x2="0" y2="6" stroke={COLORES.serie} strokeWidth="3" />
           </pattern>
         </defs>
-        <text x={M.izq - 6} y={12} textAnchor="end" className="eje-unidad">{unidad}</text>
+        <text x={0} y={12} className="eje-unidad">{unidad}</text>
         {ticks.map((t) => (
           <g key={t}>
             <line className="rejilla" x1={M.izq} x2={ancho - M.der} y1={y(t)} y2={y(t)} />
@@ -61,15 +67,22 @@ export function GraficoHistorial({ analisis, vista, etiquetas }) {
 
         {barras && valores.map((p) => (
           <rect key={p.indice} x={x(p.indice) - anchoBarra / 2} y={y(p.valor)}
-            width={anchoBarra} height={y(0) - y(p.valor)} rx="2"
-            fill={noReales.has(p.indice) ? 'url(#rayas-no-real)' : COLORES.serie}
-            stroke={noReales.has(p.indice) ? COLORES.serie : 'none'}
-            opacity={p.indice === 11 || noReales.has(p.indice) ? 1 : 0.45} />
+            width={anchoBarra} height={y(0) - y(p.valor)} rx="3"
+            fill={noReales.has(p.indice) ? `url(#${rayas})` : p.indice === 11 ? COLORES.serie : COLORES.pasado}
+            stroke={noReales.has(p.indice) ? COLORES.serie : 'none'} />
         ))}
 
         {refs.map((r) => (
-          <line key={r.nombre} x1={M.izq} x2={ancho - M.der} y1={y(r.valor)} y2={y(r.valor)}
-            stroke={r.color} strokeWidth="2" strokeDasharray={r.guion} />
+          <g key={r.nombre}>
+            <line x1={M.izq} x2={ancho - M.der} y1={y(r.valor)} y2={y(r.valor)}
+              stroke={r.color} strokeWidth="1.5" strokeDasharray={r.guion} />
+            {!angosto && (
+              <text x={ancho - M.der + 8} y={y(r.valor) - 2} className="rotulo">
+                {r.corto}
+                <tspan x={ancho - M.der + 8} dy="14">{formatoNumero(r.valor)}</tspan>
+              </text>
+            )}
+          </g>
         ))}
 
         {!barras && (
@@ -85,15 +98,29 @@ export function GraficoHistorial({ analisis, vista, etiquetas }) {
               fill={hueco ? 'var(--superficie)' : color} stroke={color} strokeWidth={hueco ? 2.5 : 0} />
           );
         })}
+
+        {/* Zonas sensibles: más anchas que la marca, una por periodo */}
+        {valores.map((p) => (
+          <rect key={p.indice} x={x(p.indice) - pw / 24} y={M.arr} width={pw / 12} height={ph} fill="transparent"
+            onPointerEnter={() => setSenalado(p.indice)} onPointerLeave={() => setSenalado(null)} />
+        ))}
       </svg>
     );
   }
 
   return (
     <figure className="grafico">
-      <div className="figura" ref={ref}>{svg}</div>
+      <div className={`figura ${bajo ? 'figura-baja' : ''}`} ref={ref}>
+        {svg}
+        {punto && (
+          <div className="globo" style={{ left: Math.min(Math.max(x(punto.indice), 70), ancho - 70) }}>
+            <b>{formatoNumero(punto.valor)} {unidad}</b>
+            <span>{etiquetas[punto.indice]}{noReales.has(punto.indice) && ', lectura no real'}</span>
+          </div>
+        )}
+      </div>
       <figcaption className="fuente">
-        Fuente: datos de tus facturas · Unidad: {unidad} · Periodos: {etiquetas[0]} a {etiquetas[11]}
+        Datos de tus facturas en {unidad}, de {etiquetas[0]} a {etiquetas[11]}.
       </figcaption>
     </figure>
   );

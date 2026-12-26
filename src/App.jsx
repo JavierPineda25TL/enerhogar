@@ -1,5 +1,6 @@
 import { BarraLateral } from './components/layout/BarraLateral';
-import { BarraSuperior } from './components/layout/BarraSuperior';
+import { BarraMovil } from './components/layout/BarraMovil';
+import { AccionesInforme } from './components/layout/AccionesInforme';
 import { Pasos } from './components/layout/Pasos';
 import { Pie } from './components/layout/Pie';
 import { SECCIONES, IDS, seccionesCompletas } from './components/layout/secciones';
@@ -32,12 +33,14 @@ function App() {
   const { activa, ir } = useNavegacion(IDS);
   const { preparando, exportar } = useExportarPdf();
 
+  const acciones = <AccionesInforme resumen={resumen} onExportar={exportar} preparando={preparando} />;
+
   const vistas = {
-    resumen: <PanelResumen estado={estado} r={r} completas={completas} onIr={ir} />,
+    resumen: <PanelResumen r={r} completas={completas} onIr={ir} />,
     recibo: (
       <section className="seccion">
-        <h2>Tu recibo</h2>
-        <p className="ayuda">Ingresa los datos tal como aparecen en tu factura; los resultados se actualizan al instante.</p>
+        <h1>Tu recibo</h1>
+        <p className="entradilla">Ingresa los datos tal como aparecen en tu factura; los resultados se actualizan al instante.</p>
         <div className="dos-columnas">
           <div>
             <FormRecibo />
@@ -62,12 +65,13 @@ function App() {
 
   return (
     <div className={`app ${preparando ? 'preparando' : ''}`}>
-      <BarraLateral activa={activa} onIr={ir} completas={completas} />
+      <a className="saltar" href="#contenido" onClick={(e) => { e.preventDefault(); document.getElementById('contenido').focus(); }}>
+        Saltar al contenido
+      </a>
+      <BarraLateral activa={activa} onIr={ir} completas={completas} acciones={acciones} />
 
       <div className="principal">
-        <BarraSuperior activa={activa} resumen={resumen} onExportar={exportar} preparando={preparando} />
-
-        <main className="contenido">
+        <main className="contenido" id="contenido" tabIndex={-1}>
           <PortadaInforme resumen={resumen} />
           <InformeDetalle recibo={estado.recibo} r={r} />
           {SECCIONES.map((s) => (
@@ -83,6 +87,8 @@ function App() {
           <Pie />
         </main>
       </div>
+
+      <BarraMovil activa={activa} onIr={ir} completas={completas} />
 
       {preparando && (
         <div className="cortina" role="status">
