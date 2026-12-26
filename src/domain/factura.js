@@ -1,5 +1,6 @@
-import { aNumero, formatoNumero as f } from './utilidades';
+import { aNumero, aNumeroConSigno, formatoNumero as f } from './utilidades';
 import { PARAMETROS_TARIFARIOS } from './constantes';
+import { cargosEnergia, energiaDelConsumo } from './detalle';
 
 // Subsidio (negativo) o contribución (positivo) del estrato, según los parámetros editables.
 // undefined: estrato no elegido; null: el porcentaje del parámetro no es válido.
@@ -49,6 +50,7 @@ export function calcularFactura(recibo, parametros = PARAMETROS_TARIFARIOS) {
   const filas = [];
   let total;
   let costoMarginal; // lo que cuesta el siguiente kWh
+  let subsidioPct = null; // % que descuenta de verdad el subsidio del recibo
   const deRecibo = { subsidio: false, contribucion: false };
 
   if (ajuste < 0) {
@@ -66,7 +68,11 @@ export function calcularFactura(recibo, parametros = PARAMETROS_TARIFARIOS) {
     if (excedente > 0) filas.push({ concepto: `Excedente ${f(excedente)} kWh × CU`, valor: excedente * tarifa });
 
     total = enSubsistencia * tarifa - subsidio + excedente * tarifa;
-    costoMarginal = excedente > 0 ? tarifa : tarifa * (1 + ajuste);
+    const base = enSubsistencia * tarifa;
+    // El subsidio real puede ser menor que el tope del estrato: si está en el recibo, manda
+    const descuento = deRecibo.subsidio && base > 0 ? subsidio / base : -ajuste;
+    if (deRecibo.subsidio && base > 0) subsidioPct = descuento * 100;
+    costoMarginal = E >= subsistencia ? tarifa : tarifa * (1 - descuento);
   } else {
     // Estrato 4 (sin ajuste) y estratos 5, 6 y comercial (contribución)
     const base = E * tarifa;
@@ -84,24 +90,40 @@ export function calcularFactura(recibo, parametros = PARAMETROS_TARIFARIOS) {
     costoMarginal = tarifa * (1 + ajuste);
   }
 
-  return { resultado: { filas, total, costoMarginal, deRecibo }, faltan };
+  return { resultado: { filas, total, costoMarginal, deRecibo, subsidioPct }, faltan };
 }
 
 // Separa el total del recibo en energía y otros conceptos (aseo, alumbrado, intereses, saldos…)
-export function compararConRecibo({ estimado = null, totalPagar, valorEnergia, kwh }) {
+export function compararConRecibo({ estimado = null, ...recibo }) {
+  const { totalPagar, valorEnergia, kwh } = recibo;
   const total = aNumero(totalPagar);
   const energia = aNumero(valorEnergia);
   const E = aNumero(kwh);
 
-  const diferenciaEstimacion = energia !== null && estimado !== null ? energia - estimado : null;
+  // Cuotas, mora y aproximaciones van dentro de «energía», pero no son consumo
+  const consumo = energiaDelConsumo(recibo);
+  const otros = total !== null && energia !== null ? total - energia : null;
+  const partes = [
+    { concepto: 'Aseo', valor: aNumero(recibo.valorAseo) },
+    { concepto: 'Alumbrado público', valor: aNumero(recibo.valorAlumbrado) },
+    { concepto: 'Seguridad y convivencia', valor: aNumero(recibo.valorSeguridad) },
+    { concepto: 'Saldo anterior', valor: aNumeroConSigno(recibo.saldoAnterior) },
+  ].filter((x) => x.valor !== null && x.valor !== 0);
+  const resto = otros === null ? 0 : otros - partes.reduce((a, x) => a + x.valor, 0);
+  if (partes.length > 0 && Math.abs(resto) >= 1) partes.push({ concepto: 'Sin identificar', valor: resto });
+
+  const diferenciaEstimacion = consumo !== null && estimado !== null ? consumo - estimado : null;
   const diferenciaPct = diferenciaEstimacion !== null && estimado > 0 ? (diferenciaEstimacion / estimado) * 100 : null;
 
   return {
     totalPagar: total,
     energiaEstimada: estimado,
     energiaRecibo: energia,
-    otrosConceptos: total !== null && energia !== null ? total - energia : null,
-    costoUnitarioAparente: energia !== null && E > 0 ? energia / E : null,
+    cargosEnergia: energia !== null ? cargosEnergia(recibo) : 0,
+    energiaConsumo: consumo,
+    otrosConceptos: otros,
+    partesOtros: otros === null ? [] : partes,
+    costoUnitarioAparente: consumo !== null && E > 0 ? consumo / E : null,
     diferenciaEstimacion,
     diferenciaPct,
     aviso: diferenciaPct !== null && Math.abs(diferenciaPct) > 5

@@ -4,6 +4,7 @@ import { ESTRATOS, TIPOS_USUARIO, opcionesSubsistencia } from '../../domain/cons
 import { LECTURAS, diasEntre } from '../../domain/periodos';
 import { formatoNumero } from '../../domain/utilidades';
 import { TusDatos } from './TusDatos';
+import { NuevoRecibo } from './NuevoRecibo';
 import { PRIVACIDAD } from '../../domain/limites';
 
 const CAMPOS_CONSUMO = [
@@ -20,8 +21,11 @@ const CAMPOS_HOGAR = [
 const CAMPOS_VALORES = [
   { campo: 'totalPagar', etiqueta: 'Total a pagar del recibo', termino: 'otros-conceptos', ayuda: 'El valor final que pagas' },
   { campo: 'valorEnergia', etiqueta: 'Valor del servicio de energía', termino: 'otros-conceptos', ayuda: 'Solo si tu recibo lo separa de otros cobros' },
-  { campo: 'subsidioRecibo', etiqueta: 'Subsidio en el recibo', termino: 'subsidio', ayuda: 'Si aparece, reemplaza al porcentaje estimado' },
+  { campo: 'subsidioRecibo', etiqueta: 'Subsidio en el recibo', termino: 'subsidio', signo: 'quitar', ayuda: 'Si aparece, reemplaza al porcentaje estimado' },
   { campo: 'contribucionRecibo', etiqueta: 'Contribución en el recibo', termino: 'contribucion', ayuda: 'Si aparece, reemplaza al porcentaje estimado' },
+  { campo: 'valorAseo', etiqueta: 'Aseo', termino: 'otros-conceptos' },
+  { campo: 'valorAlumbrado', etiqueta: 'Alumbrado público', termino: 'otros-conceptos' },
+  { campo: 'valorSeguridad', etiqueta: 'Seguridad y convivencia', termino: 'otros-conceptos' },
 ];
 
 export function FormRecibo() {
@@ -38,6 +42,7 @@ export function FormRecibo() {
     <section className="panel">
       <h2>Datos de tu factura</h2>
       <p className="privacidad">{PRIVACIDAD}</p>
+      <NuevoRecibo />
 
       <fieldset className="grupo">
         <legend>Periodo facturado</legend>
@@ -83,7 +88,7 @@ export function FormRecibo() {
         <div className="grid-campos">
           {CAMPOS_VALORES.map((c) => (
             <CampoNumero key={c.campo} id={c.campo} etiqueta={c.etiqueta}
-              unidad="$" ayuda={c.ayuda} termino={c.termino}
+              unidad="$" ayuda={c.ayuda} termino={c.termino} signo={c.signo}
               valor={recibo[c.campo]} onCambio={actualizar(c.campo)} />
           ))}
           <CampoTexto id="comercializador" etiqueta="Comercializador" valor={recibo.comercializador}

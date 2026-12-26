@@ -45,6 +45,8 @@ export function InformeDetalle({ recibo, r }) {
           <Fila etiqueta="Comercializador" valor={recibo.comercializador || null} origen="recibo" />
           <Fila etiqueta="Total a pagar del recibo" valor={c.totalPagar !== null ? p(c.totalPagar) : null} origen="recibo" />
           <Fila etiqueta="Valor del servicio de energía" valor={c.energiaRecibo !== null ? p(c.energiaRecibo) : null} origen="recibo" />
+          <Fila etiqueta="Cuotas, mora y ajustes dentro de la energía" valor={c.cargosEnergia !== 0 ? p(c.cargosEnergia) : null} origen="recibo" />
+          {c.partesOtros.map((x) => <Fila key={x.concepto} etiqueta={x.concepto} valor={p(x.valor)} origen={x.concepto === 'Sin identificar' ? 'calculado' : 'recibo'} />)}
           <Fila etiqueta="Otros conceptos de la factura" valor={c.otrosConceptos !== null ? p(c.otrosConceptos) : null} origen="calculado" />
           <Fila etiqueta="Costo unitario aparente" valor={c.costoUnitarioAparente !== null ? `${p(c.costoUnitarioAparente)} por kWh` : null} origen="calculado" />
           <Fila etiqueta="Energía estimada por la app" valor={r.factura.resultado ? p(r.factura.resultado.total) : null} origen="estimacion" />

@@ -59,6 +59,11 @@ export function analizarHistorial(historial, { mesesBase = 6, unidad = 'auto' } 
   const comparacion = n >= 2
     ? { ...compararPeriodos(validos[n - 1], validos[n - 2]).resultado, indiceActual: validos[n - 1].indice, indiceAnterior: validos[n - 2].indice }
     : null;
+  const mesesSinDatos = comparacion ? comparacion.indiceActual - comparacion.indiceAnterior - 1 : 0;
+  if (mesesSinDatos > 0) {
+    const hueco = `Entre los dos hay ${mesesSinDatos} ${mesesSinDatos === 1 ? 'periodo' : 'periodos'} sin datos.`;
+    comparacion.aviso = comparacion.aviso ? `${hueco} ${comparacion.aviso}` : hueco;
+  }
 
   const comun = {
     n,
@@ -71,7 +76,7 @@ export function analizarHistorial(historial, { mesesBase = 6, unidad = 'auto' } 
       ? 'Completa los días facturados de cada periodo para comparar el consumo por día: así los periodos de distinta duración no llevan a conclusiones falsas.'
       : null,
     excluidos: puntos.filter((p) => !p.real).length,
-    comparacion,
+    comparacion: comparacion && { ...comparacion, mesesSinDatos },
   };
 
   // Historial de referencia: promedio de los primeros periodos con lectura real

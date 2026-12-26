@@ -1,4 +1,6 @@
 import { ESTADO_INICIAL } from '../domain/constantes';
+import { diasPeriodo, periodoVacio } from '../domain/periodos';
+import { CONSERVADOS, mesesHasta } from '../domain/recibosAnteriores';
 
 const ULTIMO = 11; // posición del periodo actual en el historial
 // Datos que el recibo y el último periodo del historial comparten
@@ -24,6 +26,28 @@ export function hogarReducer(estado, accion) {
         : estado.recibo;
       return { ...estado, recibo, historial };
     }
+
+    // Guarda el recibo actual y empieza otro: el historial se corre los meses que haya entre los dos
+    case 'NUEVO_RECIBO': {
+      const meses = mesesHasta(estado.recibo, accion.fechaFin);
+      if (meses === null) return estado;
+      const dias = diasPeriodo(estado.recibo);
+      const cerrado = estado.historial.map((p, i) =>
+        (i === ULTIMO && p.dias === '' && dias !== null ? { ...p, dias: String(dias) } : p));
+      return {
+        ...estado,
+        recibosAnteriores: [...estado.recibosAnteriores, estado.recibo],
+        recibo: {
+          ...ESTADO_INICIAL.recibo,
+          ...Object.fromEntries(CONSERVADOS.map((c) => [c, estado.recibo[c]])),
+          fechaFin: accion.fechaFin,
+        },
+        historial: Array.from({ length: 12 }, (_, i) => cerrado[i + meses] ?? periodoVacio()),
+      };
+    }
+
+    case 'QUITAR_RECIBO_ANTERIOR':
+      return { ...estado, recibosAnteriores: estado.recibosAnteriores.filter((_, i) => i !== accion.indice) };
 
         case 'ACTUALIZAR_PARAMETRO':
       return {

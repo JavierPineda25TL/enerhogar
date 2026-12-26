@@ -30,7 +30,7 @@ function Variacion({ comparacion: c }) {
   const texto = formatoNumero(Math.abs(v));
   return (
     <p>
-      Frente al periodo anterior, {medida} {texto === '0' ? 'no cambió' : <>{v > 0 ? 'subió' : 'bajó'} <b>{texto} %</b></>}.
+      Frente al {c.mesesSinDatos > 0 ? 'último periodo con datos' : 'periodo anterior'}, {medida} {texto === '0' ? 'no cambió' : <>{v > 0 ? 'subió' : 'bajó'} <b>{texto} %</b></>}.
       {c.aviso && ` ${c.aviso}`}
     </p>
   );

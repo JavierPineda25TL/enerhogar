@@ -1,5 +1,6 @@
 import { aNumero, formatoNumero as f, formatoPesos as p } from './utilidades';
 import { kwhDia } from './periodos';
+import { energiaDelConsumo } from './detalle';
 
 // Devuelve los nombres de los requisitos que no se cumplen
 const requiere = (requisitos) =>
@@ -95,10 +96,10 @@ export function calcularIndicadores({ recibo, parametros, factura, historial, di
     indicador('costo-aparente', 'equidad', 'Costo unitario aparente',
       requiere({ 'valor del servicio de energía en el recibo': energiaRecibo !== null, 'consumo mayor que cero': E > 0 }),
       () => ({
-        valor: energiaRecibo / E,
+        valor: energiaDelConsumo(recibo) / E,
         unidad: 'por kWh',
         moneda: true,
-        detalle: `Valor del servicio de energía de tu recibo dividido entre los kWh facturados. No incluye otros conceptos de la factura.${factura ? ` Según la estimación de la app, cada kWh adicional cuesta ${p(factura.costoMarginal)}.` : ''}`,
+        detalle: `Valor del servicio de energía de tu recibo dividido entre los kWh facturados. No incluye otros conceptos de la factura, ni las cuotas, la mora o los ajustes que hayas escrito.${factura ? ` Según la estimación de la app, cada kWh adicional cuesta ${p(factura.costoMarginal)}.` : ''}`,
         nivel: null,
       })),
 

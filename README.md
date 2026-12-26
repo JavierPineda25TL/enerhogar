@@ -24,6 +24,10 @@ Todo funciona en el navegador. **Los datos se guardan solo en tu equipo y no se 
 **Nivel básico**
 - **Mi recibo:** periodo facturado, días, tipo de lectura, consumo y tarifa. Separa la energía estimada,
   la energía según el recibo y los otros conceptos de la factura (aseo, alumbrado, intereses, ajustes).
+- **Todos los valores del recibo:** campos opcionales para las lecturas, los componentes del CU, las cuotas y
+  la mora, el detalle de aseo y alumbrado, el estado de cuenta y la calidad del servicio. La app comprueba que
+  las sumas del recibo cuadren.
+- **Recibo siguiente:** guarda el recibo actual, corre el historial los meses que correspondan y compara los dos.
 - **Historial:** hasta 12 periodos, comparados en **kWh por día** para que periodos de distinta duración no
   den conclusiones falsas. Las lecturas estimadas o de ajuste se muestran pero no entran en la referencia.
 - **Indicadores:** consumo diario, variación frente al periodo anterior, consumo por persona y por área,

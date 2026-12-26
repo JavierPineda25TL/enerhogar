@@ -9,6 +9,8 @@ import { analizarInventario } from '../domain/inventario';
 import { calcularMedidas } from '../domain/medidas';
 import { dimensionarSolar } from '../domain/solar';
 import { evaluarMadurez } from '../domain/madurez';
+import { comprobarRecibo, hallazgosRecibo } from '../domain/detalle';
+import { compararRecibos } from '../domain/recibosAnteriores';
 import { diasPeriodo, leerFecha } from '../domain/periodos';
 import { evaluarAccion, describirVariaciones } from '../domain/seguimiento';
 
@@ -33,9 +35,7 @@ export function useResultados() {
     const factura = calcularFactura(recibo, parametros);
     const comparacionRecibo = compararConRecibo({
       estimado: factura.resultado?.total ?? null,
-      totalPagar: recibo.totalPagar,
-      valorEnergia: recibo.valorEnergia,
-      kwh: recibo.kwh,
+      ...recibo,
     });
     const historial = analizarHistorial(historialEfectivo);
     const historialKwh = analizarHistorial(historialEfectivo, { unidad: 'kwh' });
@@ -68,6 +68,11 @@ export function useResultados() {
     return {
       factura,
       comparacionRecibo,
+      comprobaciones: comprobarRecibo(recibo),
+      hallazgos: hallazgosRecibo(recibo, dias),
+      frenteAnterior: estado.recibosAnteriores.length > 0
+        ? { anterior: estado.recibosAnteriores.at(-1), filas: compararRecibos(estado.recibosAnteriores.at(-1), recibo) }
+        : null,
       dias,
       clasificacion: clasificarHogar(recibo.kwh, recibo.personas),
       historial,

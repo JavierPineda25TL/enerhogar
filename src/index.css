@@ -359,6 +359,17 @@ span.nivel:not(.neutro)::before { flex: none; width: 14px; height: 14px; }
 .nivel.neutro { background: var(--superficie-2); color: var(--suave); }
 
 /* ===== Recibo ===== */
+.grupo-detalle { border-top: 1px solid var(--linea); }
+.grupo-detalle:last-of-type { border-bottom: 1px solid var(--linea); }
+.grupo-detalle summary { min-height: 48px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.grupo-detalle summary .ayuda { margin-left: auto; font-size: 13.5px; }
+.grupo-detalle > button { margin-bottom: 16px; }
+.privacidad + .grupo-detalle { margin-bottom: 20px; }
+.desglose th { padding: 0 0 8px; text-align: left; font-size: 13.5px; font-weight: 500; color: var(--suave); }
+.desglose td small { display: block; font-size: 13px; }
+.comprobaciones p.nivel { margin: 10px 0 0; border-radius: 10px; }
+.comprobaciones p.nivel.neutro { padding-left: 14px; }
+@media (max-width: 480px) { .frente-anterior .desglose { font-size: 14px; } .frente-anterior .valor { padding-left: 8px; } .frente-anterior td.valor { white-space: nowrap; } }
 .desglose { width: 100%; border-collapse: collapse; margin: 4px 0 10px; }
 .desglose td { padding: 9px 0; border-bottom: 1px solid var(--linea); }
 .desglose .valor { text-align: right; white-space: nowrap; padding-left: 12px; font-variant-numeric: tabular-nums; }
