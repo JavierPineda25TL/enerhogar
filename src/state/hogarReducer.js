@@ -63,6 +63,10 @@ export function hogarReducer(estado, accion) {
           case 'ACTUALIZAR_SOLAR':
       return { ...estado, solar: { ...estado.solar, [accion.campo]: accion.valor } };
 
+    // Casa en 3D: ubicación, medidas, cubierta y paneles
+    case 'ACTUALIZAR_CASA':
+      return { ...estado, casa: { ...estado.casa, ...accion.cambios } };
+
     case 'ACTUALIZAR_MADUREZ':
       return {
         ...estado,

@@ -1,5 +1,6 @@
 import { ESTADO_INICIAL } from '../domain/constantes';
 import { periodoVacio } from '../domain/periodos';
+import { CASA_INICIAL } from '../domain/cubierta';
 
 // Funciones puras para guardar, migrar, exportar e importar el estado.
 export const CLAVE = 'mi-recibo-de-luz';
@@ -36,6 +37,21 @@ function migrarRecibo(recibo) {
   return r;
 }
 
+// La casa 3D dibuja lo que recibe: lo que no tenga la forma esperada se descarta
+function migrarCasa(casa) {
+  if (!esObjeto(casa)) return CASA_INICIAL;
+  const textos = Object.fromEntries(Object.entries(CASA_INICIAL)
+    .filter(([, v]) => typeof v === 'string')
+    .map(([k, v]) => [k, casa[k] === undefined ? v : texto(casa[k])]));
+  const u = casa.ubicacion;
+  const valida = Array.isArray(u) && u.length === 2 && u.every(Number.isFinite) && Math.abs(u[0]) < 60 && Math.abs(u[1]) <= 180;
+  return {
+    ...textos,
+    ubicacion: valida ? u : null,
+    paneles: Array.isArray(casa.paneles) ? casa.paneles.filter((p) => typeof p === 'string') : [],
+  };
+}
+
 // Completa lo que falte con el estado inicial y convierte formatos antiguos
 export function migrarEstado(guardado) {
   if (!esObjeto(guardado)) return ESTADO_INICIAL;
@@ -46,6 +62,7 @@ export function migrarEstado(guardado) {
     recibo: migrarRecibo(g.recibo),
     parametros: { ...ESTADO_INICIAL.parametros, ...(esObjeto(g.parametros) ? g.parametros : {}) },
     solar: { ...ESTADO_INICIAL.solar, ...(esObjeto(g.solar) ? g.solar : {}) },
+    casa: migrarCasa(g.casa),
     historial: migrarHistorial(g.historial),
     inventario: Array.isArray(g.inventario) ? g.inventario : [],
     medidasActivas: Array.isArray(g.medidasActivas) ? g.medidasActivas : [],

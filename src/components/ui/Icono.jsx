@@ -14,6 +14,9 @@ const TRAZOS = {
   check: <path d="M20 6 9 17l-5-5" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   rayo: <path d="M13 2 4 14h7l-1 8 9-12h-7Z" />,
+  reproducir: <path d="M7 4.5v15l12-7.5Z" />,
+  pausa: <path d="M8 5v14M16 5v14" />,
+  mapa: <><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></>,
   libro: <><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5v-2Z" /><path d="M8 7h8M8 11h6" /></>,
   calendario: <><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></>,
 };

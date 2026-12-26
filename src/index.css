@@ -538,6 +538,84 @@ span.nivel:not(.neutro)::before { flex: none; width: 14px; height: 14px; }
 @media (max-width: 500px) { .niveles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .nota-normativa { margin-top: 14px; }
 
+/* Casa en 3D */
+.casa-solar { --sol: #c96a10; margin-top: 28px; }
+.casa-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.casa-principal { margin-bottom: 20px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--superficie); box-shadow: var(--sombra); overflow: hidden; }
+.escenario { position: relative; height: clamp(360px, 62vh, 600px); background: #dcecf1; }
+.escena { position: absolute; inset: 0; }
+.escena-lienzo { display: block; width: 100%; height: 100%; cursor: grab; }
+.escena-lienzo:active { cursor: grabbing; }
+.escena-aviso { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: 24px; max-width: none; text-align: center; color: var(--suave); }
+.escena-vistas { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; }
+.escena-modos { position: absolute; left: 12px; top: 12px; display: grid; gap: 8px; justify-items: start; }
+.escena-modos .tabs { box-shadow: var(--sombra-flotante); }
+.escala-radiacion { display: grid; grid-template-columns: 1fr auto; width: 200px; padding: 8px 10px; border-radius: var(--radio-control); background: var(--superficie); font-size: 12.5px; color: var(--suave); }
+.escala-radiacion i { grid-column: 1 / -1; height: 8px; margin-bottom: 4px; border-radius: 4px; }
+.reloj-solar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; padding: 16px 20px 8px; }
+.reloj-control { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; align-content: start; gap: 4px 12px; }
+.reloj-control label { font-size: 19px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.reloj-control > input { grid-column: 1 / -1; height: 28px; }
+.reloj-control .secundario { min-width: 122px; }
+.reloj-fechas { grid-column: 1 / -1; display: flex; justify-content: space-between; margin: 0 -8px; }
+.reloj-fechas button { min-height: 36px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; color: var(--suave); font-size: 13.5px; cursor: pointer; }
+.reloj-fechas button:hover { background: var(--superficie-2); color: var(--tinta); }
+.reloj-fechas .activa { color: var(--verde-hondo); font-weight: 600; }
+.datos-sol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 20px; margin: 8px 20px 0; padding: 14px 0 6px; border-top: 1px solid var(--linea); }
+.datos-sol dt { font-size: 13.5px; color: var(--suave); }
+.datos-sol dd { font-size: 18px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.datos-sol small { font-weight: 450; letter-spacing: 0; color: var(--suave); }
+.consumo-campos { max-width: 520px; margin-top: 12px; }
+.lectura-sol { max-width: none; min-height: 4.4em; margin: 0; padding: 4px 20px 16px; }
+.casa-mapa { width: 100%; margin-bottom: 14px; }
+.casa-frente { margin-bottom: 12px; }
+.casa-frente .campo-etiqueta { justify-content: space-between; }
+.casa-frente .campo-etiqueta .ayuda { margin: 0; font-variant-numeric: tabular-nums; }
+.casa-frente input { height: 28px; }
+.superficies table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.superficies thead th { padding: 6px 8px; font-size: 13.5px; font-weight: 500; color: var(--suave); text-align: right; }
+.superficies thead th:first-child, .superficies tbody th { text-align: left; }
+.superficies tbody :is(th, td) { padding: 0 8px; border-top: 1px solid var(--linea); font-weight: 400; }
+.superficies td { text-align: right; white-space: nowrap; }
+.superficies tbody button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.superficies tbody button:hover { color: var(--verde-hondo); }
+.superficies tbody i { flex: none; width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgb(13 34 41 / .25); }
+.superficies .elegida { background: var(--verde-suave); }
+.superficies .elegida button { font-weight: 600; }
+.figura-dia { height: 230px; }
+.figura-dia svg { cursor: ew-resize; touch-action: pan-y; }
+.figura-meses { height: 240px; margin-top: 8px; }
+.paneles-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0; }
+.paneles-controles .campo { width: 160px; }
+.paneles-controles .campo-etiqueta:has(.sr-only) { min-height: 0; margin: 0; }
+.contador { display: flex; align-items: center; gap: 4px; }
+.contador .secundario { width: 44px; padding: 0; font-size: 20px; }
+.contador .secundario:disabled { opacity: .5; cursor: not-allowed; }
+.contador output { min-width: 92px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.caras-cubierta th { padding: 0 0 8px; text-align: left; font-size: 13.5px; font-weight: 500; color: var(--suave); }
+.caras-cubierta td small { display: block; font-size: 13px; color: var(--suave); }
+.tabla-meses summary { display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--verde-hondo); font-weight: 550; cursor: pointer; }
+.casa-supuestos { margin: 12px 0; }
+.mapa-dialogo { width: min(820px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+.mapa-resultados { list-style: none; margin: 6px 0 0; padding: 4px; border: 1px solid var(--linea); border-radius: var(--radio-control); max-height: 180px; overflow-y: auto; }
+.mapa-resultados button { width: 100%; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; }
+.mapa-resultados button:hover { background: var(--verde-suave); }
+.mapa-marco { position: relative; height: min(400px, 46dvh); margin: 12px 0; border: 1px solid var(--linea); border-radius: var(--radio-control); overflow: hidden; background: var(--superficie-2); }
+.mapa-marco canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.mapa-marco canvas:focus-visible { outline-offset: -3px; }
+.mapa-zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; }
+.mapa-zoom .secundario { width: 44px; padding: 0; font-size: 20px; }
+.mapa-fuente { position: absolute; left: 0; bottom: 0; padding: 2px 8px; background: rgb(255 255 255 / .85); font-size: 11.5px; color: var(--suave); }
+.mapa-estado { margin: 0; font-size: 15px; }
+@media (max-width: 1240px) { .casa-grid { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+@media (max-width: 560px) {
+  .reloj-solar { grid-template-columns: minmax(0, 1fr); padding-inline: 16px; }
+  .datos-sol { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: 16px; }
+  .lectura-sol { padding-inline: 16px; }
+  .escenario { height: 400px; }
+  .superficies { font-size: 14px; }
+}
+
 /* ===== Glosario ===== */
 .glosario { columns: 2; column-gap: 40px; margin: 12px 0 32px; }
 .termino { break-inside: avoid; padding: 14px 0; border-top: 1px solid var(--linea); }
@@ -572,7 +650,7 @@ span.nivel:not(.neutro)::before { flex: none; width: 14px; height: 14px; }
   .app { display: block; }
   .lateral, .superior, .dialogo, .globo-riel, .barra-movil, .saltar, .pasos, .pie, .cortina, .primario, .secundario, .enlace, .quitar, .ficha-accion,
   .tabs, .agregar-equipo, .tus-datos, .parametros, .ayuda-termino, .definicion, .form-accion, .editar-accion,
-  .marcar-realizada, .contexto, .controles-grafico, .privacidad { display: none !important; }
+  .escenario, .reloj-solar, .datos-sol, .lectura-sol, .casa-mapa, .paneles-controles, .tabla-meses, .marcar-realizada, .contexto, .controles-grafico, .privacidad { display: none !important; }
   .contenido { width: auto; max-width: none; padding: 0; }
   .vista[hidden] { display: block !important; }
   .vista { break-before: page; }
