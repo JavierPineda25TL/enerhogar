@@ -1,5 +1,6 @@
 import { periodoVacio } from './periodos';
 import { CASA_INICIAL } from './cubierta';
+import { CAMPOS_DETALLE } from './detalle';
 
 // Valores de referencia; el usuario los verifica con su comercializador y los edita
 export const PARAMETROS_TARIFARIOS = {
@@ -16,8 +17,10 @@ export const ESTADO_INICIAL = {
     kwh: '', cu: '', estrato: '', cs: 'baja', personas: '', area: '', ingreso: '', mes: '',
     fechaInicio: '', fechaFin: '', dias: '', tipoLectura: '',
     totalPagar: '', valorEnergia: '', subsidioRecibo: '', contribucionRecibo: '', comercializador: '',
-    tipoUsuario: '',
+    tipoUsuario: '', valorAseo: '', valorAlumbrado: '', valorSeguridad: '',
+    ...Object.fromEntries(CAMPOS_DETALLE.map((c) => [c, ''])), // resto de valores de la factura
   },
+  recibosAnteriores: [],                    // recibos ya cerrados, del más antiguo al más reciente
   historial: Array.from({ length: 12 }, periodoVacio), // { kwh, dias, tipoLectura, nota, motivos } por periodo
   inventario: [],                           // el usuario agrega sus equipos
   medidasActivas: [],

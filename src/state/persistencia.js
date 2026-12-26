@@ -64,6 +64,7 @@ export function migrarEstado(guardado) {
     solar: { ...ESTADO_INICIAL.solar, ...(esObjeto(g.solar) ? g.solar : {}) },
     casa: migrarCasa(g.casa),
     historial: migrarHistorial(g.historial),
+    recibosAnteriores: Array.isArray(g.recibosAnteriores) ? g.recibosAnteriores.filter(esObjeto).map(migrarRecibo) : [],
     inventario: Array.isArray(g.inventario) ? g.inventario : [],
     medidasActivas: Array.isArray(g.medidasActivas) ? g.medidasActivas : [],
     costosMedidas: esObjeto(g.costosMedidas) ? g.costosMedidas : {},
