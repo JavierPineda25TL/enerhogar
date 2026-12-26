@@ -8,6 +8,7 @@ import { SECCIONES, IDS, seccionesCompletas } from './components/layout/seccione
 import { PortadaInforme } from './components/informe/PortadaInforme';
 import { InformeDetalle, InformeCierre } from './components/informe/InformeDetalle';
 import { PanelResumen } from './components/resumen/PanelResumen';
+import { SeccionGuia } from './components/guia/SeccionGuia';
 import { FormRecibo } from './components/recibo/FormRecibo';
 import { EscalaEnergetica } from './components/recibo/EscalaEnergetica';
 import { DesgloseFactura } from './components/recibo/DesgloseFactura';
@@ -15,6 +16,7 @@ import { DetalleRecibo } from './components/recibo/DetalleRecibo';
 import { Comprobaciones } from './components/recibo/Comprobaciones';
 import { FrenteAnterior } from './components/recibo/FrenteAnterior';
 import { ParametrosTarifarios } from './components/recibo/ParametrosTarifarios';
+import { Icono } from './components/ui/Icono';
 import { LimitesRecibo } from './components/ui/Limites';
 import { VistaGlosario } from './components/glosario/VistaGlosario';
 import { SeccionIndicadores } from './components/indicadores/SeccionIndicadores';
@@ -41,10 +43,14 @@ function App() {
 
   const vistas = {
     resumen: <PanelResumen r={r} completas={completas} onIr={ir} />,
+    guia: <SeccionGuia etiquetas={r.etiquetas} onIr={ir} />,
     recibo: (
       <section className="seccion">
         <h1>Tu recibo</h1>
         <p className="entradilla">Ingresa los datos tal como aparecen en tu factura; los resultados se actualizan al instante.</p>
+        <button type="button" className="secundario ir-guia" onClick={() => ir('guia')}>
+          <Icono nombre="guia" tamano={18} /> Ver dónde está cada valor
+        </button>
         <div className="dos-columnas">
           <div>
             <FormRecibo />
@@ -84,9 +90,9 @@ function App() {
           <InformeDetalle recibo={estado.recibo} r={r} />
           {SECCIONES.map((s) => (
             // Todas las vistas quedan montadas (conservan su estado);
-            // solo se muestra la activa, o todas al exportar el informe.
+            // solo se muestra la activa, o todas al exportar el informe (menos la guía).
             <article key={s.id} id={`vista-${s.id}`} className="vista"
-              hidden={!preparando && s.id !== activa}>
+              hidden={s.id === 'guia' ? preparando || s.id !== activa : !preparando && s.id !== activa}>
               {vistas[s.id]}
             </article>
           ))}

@@ -3,29 +3,15 @@ import { CampoNumero, CampoSelect, CampoFecha, CampoTexto } from '../ui/Campos';
 import { ESTRATOS, TIPOS_USUARIO, opcionesSubsistencia } from '../../domain/constantes';
 import { LECTURAS, diasEntre } from '../../domain/periodos';
 import { formatoNumero } from '../../domain/utilidades';
+import { CAMPOS_CONSUMO, CAMPOS_VALORES } from './campos';
 import { TusDatos } from './TusDatos';
 import { NuevoRecibo } from './NuevoRecibo';
 import { PRIVACIDAD } from '../../domain/limites';
-
-const CAMPOS_CONSUMO = [
-  { campo: 'kwh', etiqueta: 'Consumo del periodo', unidad: 'kWh', termino: 'kwh', ayuda: 'Aparece como «consumo» o «energía activa»' },
-  { campo: 'cu', etiqueta: 'Costo unitario (CU)', unidad: '$/kWh', termino: 'cu', ayuda: 'Valor en pesos del kWh antes de subsidios' },
-];
 
 const CAMPOS_HOGAR = [
   { campo: 'personas', etiqueta: 'Personas en el hogar', unidad: '' },
   { campo: 'area', etiqueta: 'Área de la vivienda', unidad: 'm²' },
   { campo: 'ingreso', etiqueta: 'Ingreso mensual del hogar', unidad: '$', ayuda: 'Opcional: para medir la asequibilidad' },
-];
-
-const CAMPOS_VALORES = [
-  { campo: 'totalPagar', etiqueta: 'Total a pagar del recibo', termino: 'otros-conceptos', ayuda: 'El valor final que pagas' },
-  { campo: 'valorEnergia', etiqueta: 'Valor del servicio de energía', termino: 'otros-conceptos', ayuda: 'Solo si tu recibo lo separa de otros cobros' },
-  { campo: 'subsidioRecibo', etiqueta: 'Subsidio en el recibo', termino: 'subsidio', signo: 'quitar', ayuda: 'Si aparece, reemplaza al porcentaje estimado' },
-  { campo: 'contribucionRecibo', etiqueta: 'Contribución en el recibo', termino: 'contribucion', ayuda: 'Si aparece, reemplaza al porcentaje estimado' },
-  { campo: 'valorAseo', etiqueta: 'Aseo', termino: 'otros-conceptos' },
-  { campo: 'valorAlumbrado', etiqueta: 'Alumbrado público', termino: 'otros-conceptos' },
-  { campo: 'valorSeguridad', etiqueta: 'Seguridad y convivencia', termino: 'otros-conceptos' },
 ];
 
 export function FormRecibo() {
@@ -88,7 +74,7 @@ export function FormRecibo() {
         <div className="grid-campos">
           {CAMPOS_VALORES.map((c) => (
             <CampoNumero key={c.campo} id={c.campo} etiqueta={c.etiqueta}
-              unidad="$" ayuda={c.ayuda} termino={c.termino} signo={c.signo}
+              unidad={c.unidad} ayuda={c.ayuda} termino={c.termino} signo={c.signo}
               valor={recibo[c.campo]} onCambio={actualizar(c.campo)} />
           ))}
           <CampoTexto id="comercializador" etiqueta="Comercializador" valor={recibo.comercializador}

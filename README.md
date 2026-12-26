@@ -22,6 +22,8 @@ Todo funciona en el navegador. **Los datos se guardan solo en tu equipo y no se 
 ## Funciones
 
 **Nivel básico**
+- **Guía del recibo:** un recibo de ejemplo en 3D, sin datos personales, que se gira y se toca. Cada parte se levanta
+  y al lado se escribe el valor propio, que queda en «Mi recibo».
 - **Mi recibo:** periodo facturado, días, tipo de lectura, consumo y tarifa. Separa la energía estimada,
   la energía según el recibo y los otros conceptos de la factura (aseo, alumbrado, intereses, ajustes).
 - **Todos los valores del recibo:** campos opcionales para las lecturas, los componentes del CU, las cuotas y

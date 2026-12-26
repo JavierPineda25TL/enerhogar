@@ -79,6 +79,11 @@ export function LecturaRecibo({ r, pendiente, onIr }) {
               qué parte de lo que pagas es energía y qué parte son aseo, alumbrado y otros cobros.
             </p>
             <p className="lectura-privacidad">{PRIVACIDAD}</p>
+            <p>
+              <button type="button" className="secundario" onClick={() => onIr('guia')}>
+                <Icono nombre="guia" tamano={18} /> Ver dónde está cada valor
+              </button>
+            </p>
           </>
         ) : (
           <>

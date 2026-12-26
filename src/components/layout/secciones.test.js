@@ -5,7 +5,7 @@ describe('niveles de uso', () => {
   it('agrupa la navegación en nivel básico y gestión avanzada', () => {
     const basico = SECCIONES.filter((s) => s.nivel === 'basico').map((s) => s.etiqueta);
     const avanzado = SECCIONES.filter((s) => s.nivel === 'avanzado').map((s) => s.etiqueta);
-    expect(basico).toEqual(['Resumen de mi consumo', 'Mi recibo', 'Historial', 'Indicadores', 'Cómo leer tu recibo']);
+    expect(basico).toEqual(['Resumen de mi consumo', 'Guía del recibo', 'Mi recibo', 'Historial', 'Indicadores', 'Cómo leer tu recibo']);
     expect(avanzado).toEqual(['Equipos', 'Medidas y acciones', 'Energía solar', 'Gestión del hogar']);
   });
 

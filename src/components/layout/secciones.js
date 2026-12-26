@@ -6,6 +6,7 @@ export const NIVELES = [
 
 export const SECCIONES = [
   { id: 'resumen', nivel: 'basico', corta: 'Resumen', etiqueta: 'Resumen de mi consumo', descripcion: 'Cifras clave y avance', icono: 'panel' },
+  { id: 'guia', nivel: 'basico', etiqueta: 'Guía del recibo', descripcion: 'Dónde está cada valor', icono: 'guia' },
   { id: 'recibo', nivel: 'basico', corta: 'Recibo', etiqueta: 'Mi recibo', descripcion: 'Periodo, factura y otros cobros', icono: 'recibo' },
   { id: 'historial', nivel: 'basico', corta: 'Historial', etiqueta: 'Historial', descripcion: 'Tu consumo en el tiempo', icono: 'historial' },
   { id: 'indicadores', nivel: 'basico', corta: 'Indicadores', etiqueta: 'Indicadores', descripcion: 'Trilema energético', icono: 'indicadores' },
@@ -21,7 +22,7 @@ export const PRINCIPALES = SECCIONES.filter((s) => s.corta);
 
 export const IDS = SECCIONES.map((s) => s.id);
 
-// Qué secciones ya tienen resultados. 'glosario' y 'resumen' no se completan.
+// Qué secciones ya tienen resultados. 'glosario', 'guia' y 'resumen' no se completan.
 export function seccionesCompletas(r) {
   return {
     recibo: Boolean(r.factura.resultado || r.comparacionRecibo.totalPagar !== null) && r.dias !== null,
