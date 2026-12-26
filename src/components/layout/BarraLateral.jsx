@@ -25,7 +25,7 @@ export function BarraLateral({ activa, onIr, completas }) {
   return (
     <aside className="lateral">
       <a className="marca" href="#resumen" onClick={(e) => { e.preventDefault(); onIr('resumen'); }}>
-        <img src="/logo.png" alt="" width="36" height="36" />
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" width="36" height="36" />
         <b>EnerHogar</b>
       </a>
 

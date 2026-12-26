@@ -14,7 +14,7 @@ export function BarraSuperior({ activa, onIr, recibo, acciones }) {
   return (
     <header className="superior">
       <a className="marca" href="#resumen" onClick={(e) => { e.preventDefault(); onIr('resumen'); }}>
-        <img src="/logo.png" alt="" width="32" height="32" />
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" width="32" height="32" />
         <b>EnerHogar</b>
       </a>
       <p className="ubicacion"><span>{nivel.titulo}</span>{seccion.etiqueta}</p>
