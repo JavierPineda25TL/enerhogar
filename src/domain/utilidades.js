@@ -10,12 +10,23 @@ export function aNumero(valor) {
   return n;
 }
 
+// Igual, pero admite valores negativos como los ajustes del recibo: "-96,93", "-,12"
+export function aNumeroConSigno(valor) {
+  const texto = String(valor ?? '').trim();
+  const negativo = /^[-−]/.test(texto);
+  const n = aNumero(negativo ? texto.slice(1) : texto);
+  return negativo && n !== null ? -n : n;
+}
+
+// Los recibos imprimen el subsidio en negativo; aquí se guarda sin el signo
+export const quitarSigno = (texto) => texto.replace(/^\s*[-−]\s*/, '');
+
 // Campos en pesos: la factura escribe "231.400" y ese punto separa miles, no decimales.
 export const quitarMiles = (texto) => texto.replace(/\.(?=\d{3}(?!\d))/g, '');
 
 // Cómo se muestra un valor en pesos mientras no se está editando: 231400 → "231.400"
 export function conMiles(valor) {
-  const n = aNumero(valor);
+  const n = aNumeroConSigno(valor);
   return n === null ? valor : new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2, useGrouping: 'always' }).format(n);
 }
 

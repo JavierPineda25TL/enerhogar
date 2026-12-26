@@ -22,6 +22,10 @@ export const GLOSARIO = [
     definicion: 'Valor de cada kWh antes de subsidios o contribuciones. Lo calcula el comercializador cada mes y aparece en el recibo como "costo unitario" o "CU".',
   },
   {
+    id: 'componentes-cu', termino: 'Componentes del CU (G, T, PR, R, D, C)',
+    definicion: 'Las partes que suman el costo unitario: generar la energía (G), transportarla por el país (T), las pérdidas (PR), las restricciones de la red (R), distribuirla en tu ciudad (D) y comercializarla (C).',
+  },
+  {
     id: 'subsistencia', termino: 'Consumo de subsistencia',
     definicion: 'Cantidad de kWh al mes que se considera básica para un hogar. Sobre ese consumo se aplican los subsidios de los estratos 1, 2 y 3. Depende de la altitud del municipio.',
   },
@@ -48,6 +52,14 @@ export const GLOSARIO = [
   {
     id: 'refacturacion', termino: 'Refacturación o ajuste',
     definicion: 'Corrección de un cobro de periodos anteriores: por ejemplo, después de una lectura estimada o de un reclamo. Puede subir o bajar el valor del periodo aunque tu consumo no haya cambiado.',
+  },
+  {
+    id: 'cuota-acuerdo', termino: 'Cuota de acuerdo o financiación',
+    definicion: 'Pago parcial de una deuda o de un cobro que se difirió a varios meses. Va dentro del valor de la energía, pero no es consumo de este periodo.',
+  },
+  {
+    id: 'calidad', termino: 'Calidad del servicio (DIU, FIU, DIUG, FIUG)',
+    definicion: 'DIU son las horas y FIU las veces que te quedaste sin energía en 12 meses. DIUG y FIUG son los máximos que debe garantizar el operador de red. Si se superan, la regulación (Resolución CREG 015 de 2018) prevé compensaciones en la factura, con condiciones.',
   },
   {
     id: 'otros-conceptos', termino: 'Otros conceptos de la factura',

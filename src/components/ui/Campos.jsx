@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
-import { aNumero, conMiles, quitarMiles } from '../../domain/utilidades';
+import { aNumero, aNumeroConSigno, conMiles, quitarMiles, quitarSigno } from '../../domain/utilidades';
 import { leerFecha } from '../../domain/periodos';
 import { Etiqueta } from './Etiqueta';
 
@@ -9,12 +9,17 @@ function Pie({ error, ayuda }) {
   return ayuda ? <small className="ayuda">{ayuda}</small> : null;
 }
 
-const EN_PESOS = ['$', '$/kWp'];
+const EN_PESOS = ['$', '$/kWp', '$/kWh'];
 
-export function CampoNumero({ id, etiqueta, valor, onCambio, unidad, ayuda, placeholder, termino, compacto = false }) {
+export function CampoNumero({ id, etiqueta, valor, onCambio, unidad, ayuda, placeholder, termino, signo, compacto = false }) {
   const [editando, setEditando] = useState(false);
-  const invalido = valor !== '' && aNumero(valor) === null;
+  const invalido = valor !== '' && (signo === 'libre' ? aNumeroConSigno : aNumero)(valor) === null;
   const pesos = EN_PESOS.includes(unidad);
+
+  const alEscribir = (texto) => {
+    const limpio = signo === 'quitar' ? quitarSigno(texto) : texto;
+    onCambio(pesos ? quitarMiles(limpio) : limpio);
+  };
 
   // En pesos se edita sin separadores. El cambio de texto borraría la selección
   // que deja el tabulador, así que se vuelve a seleccionar todo.
@@ -32,18 +37,18 @@ export function CampoNumero({ id, etiqueta, valor, onCambio, unidad, ayuda, plac
         <input
           id={id}
           type="text"
-          inputMode="decimal"
+          inputMode={signo ? 'text' : 'decimal'} // el teclado decimal del celular no trae el menos
           autoComplete="off"
           value={pesos && !editando ? conMiles(valor) : valor}
           placeholder={placeholder}
           onFocus={alEnfocar}
           onBlur={() => setEditando(false)}
-          onChange={(e) => onCambio(pesos ? quitarMiles(e.target.value) : e.target.value)}
+          onChange={(e) => alEscribir(e.target.value)}
           aria-invalid={invalido}
         />
         {unidad && unidad !== '$' && !compacto && <span className="unidad">{unidad.replace('$/', 'por ')}</span>}
       </div>
-      <Pie error={invalido && 'Escribe un número positivo'} ayuda={ayuda} />
+      <Pie error={invalido && (signo === 'libre' ? 'Escribe un número' : 'Escribe un número positivo')} ayuda={ayuda} />
     </div>
   );
 }

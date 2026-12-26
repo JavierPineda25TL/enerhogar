@@ -35,6 +35,7 @@ export function DesgloseFactura({ factura, comparacion: c }) {
             </table>
             <p className="ayuda">
               Cada kWh adicional costaría {formatoPesos(resultado.costoMarginal)} según esta estimación.
+              {resultado.subsidioPct !== null && ` El subsidio de tu recibo descuenta el ${formatoNumero(resultado.subsidioPct)} % del consumo de subsistencia.`}
               {(resultado.deRecibo.subsidio || resultado.deRecibo.contribucion) &&
                 ' El subsidio o la contribución se tomaron de tu recibo, no del porcentaje de referencia.'}
             </p>
@@ -50,6 +51,12 @@ export function DesgloseFactura({ factura, comparacion: c }) {
           <table className="desglose">
             <tbody>
               <tr><td>Valor del servicio de energía</td><td className="valor">{formatoPesos(c.energiaRecibo)}</td></tr>
+              {c.cargosEnergia !== 0 && (
+                <>
+                  <tr><td>Cuotas, mora y ajustes incluidos</td><td className="valor">{formatoPesos(c.cargosEnergia)}</td></tr>
+                  <tr><td>Solo tu consumo <OrigenDato tipo="calculado" /></td><td className="valor">{formatoPesos(c.energiaConsumo)}</td></tr>
+                </>
+              )}
               {c.costoUnitarioAparente !== null && (
                 <tr>
                   <td>Costo unitario aparente <OrigenDato tipo="calculado" /></td>
@@ -60,7 +67,7 @@ export function DesgloseFactura({ factura, comparacion: c }) {
                 <tr>
                   <td>Diferencia con la estimación</td>
                   <td className="valor">
-                    {c.diferenciaEstimacion > 0 ? '+' : ''}{formatoPesos(c.diferenciaEstimacion)} ({formatoNumero(c.diferenciaPct)} %)
+                    {Math.round(c.diferenciaEstimacion) > 0 ? '+' : ''}{formatoPesos(Math.round(c.diferenciaEstimacion) || 0)} ({formatoNumero(Math.round(c.diferenciaPct * 10) / 10 || 0)} %)
                   </td>
                 </tr>
               )}
@@ -80,6 +87,9 @@ export function DesgloseFactura({ factura, comparacion: c }) {
           <table className="desglose">
             <tbody>
               <tr><td>Total a pagar del recibo</td><td className="valor">{formatoPesos(c.totalPagar)}</td></tr>
+              {c.partesOtros.map((x) => (
+                <tr key={x.concepto}><td>{x.concepto}</td><td className="valor">{formatoPesos(x.valor)}</td></tr>
+              ))}
               {c.otrosConceptos !== null && (
                 <tr className="total"><td>Otros conceptos de la factura</td><td className="valor">{formatoPesos(c.otrosConceptos)}</td></tr>
               )}

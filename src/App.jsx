@@ -11,6 +11,9 @@ import { PanelResumen } from './components/resumen/PanelResumen';
 import { FormRecibo } from './components/recibo/FormRecibo';
 import { EscalaEnergetica } from './components/recibo/EscalaEnergetica';
 import { DesgloseFactura } from './components/recibo/DesgloseFactura';
+import { DetalleRecibo } from './components/recibo/DetalleRecibo';
+import { Comprobaciones } from './components/recibo/Comprobaciones';
+import { FrenteAnterior } from './components/recibo/FrenteAnterior';
 import { ParametrosTarifarios } from './components/recibo/ParametrosTarifarios';
 import { LimitesRecibo } from './components/ui/Limites';
 import { VistaGlosario } from './components/glosario/VistaGlosario';
@@ -45,10 +48,13 @@ function App() {
         <div className="dos-columnas">
           <div>
             <FormRecibo />
+            <DetalleRecibo />
             <ParametrosTarifarios />
           </div>
           <div>
             <DesgloseFactura factura={r.factura} comparacion={r.comparacionRecibo} />
+            <FrenteAnterior datos={r.frenteAnterior} />
+            <Comprobaciones comprobaciones={r.comprobaciones} hallazgos={r.hallazgos} />
             <EscalaEnergetica clasificacion={r.clasificacion} />
           </div>
         </div>
