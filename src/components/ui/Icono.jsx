@@ -1,6 +1,9 @@
 const TRAZOS = {
   panel: <><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></>,
   recibo: <><path d="M5 2v20l2.3-1.5L9.7 22l2.3-1.5 2.3 1.5 2.4-1.5L19 22V2l-2.3 1.5L14.3 2 12 3.5 9.7 2 7.3 3.5Z" /><path d="M9 8h6M9 12h6M9 16h4" /></>,
+  guia: <><path d="M13 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6" /><path d="M8 8h8M8 12h3" /><path d="m13 13 8 3-3.5 1.5L16 21Z" /></>,
+  voltear: <><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2" /><path d="M20 3v5h-5M4 21v-5h5" /></>,
+  completo: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
   indicadores: <><path d="M3.3 19a10 10 0 1 1 17.4 0" /><path d="m12 14 4-4" /><circle cx="12" cy="14" r="1.5" /></>,
   historial: <><path d="M3 3v18h18" /><path d="m7 15 4-4 3 3 6-7" /></>,
   equipos: <><path d="M9 2v6M15 2v6" /><path d="M18 8v4a6 6 0 0 1-12 0V8Z" /><path d="M12 18v4" /></>,
